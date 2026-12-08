@@ -3,6 +3,27 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
 
+## [Unreleased] — dev loop stack setup (after `v0.1-step7`)
+
+### Added
+- `make loop-data` (`scripts/prepare_loop.py`): prepares `IQS_LOOP_DIR` for `make up-loop`
+  (case library + simulated `tool_wear_m1` run, synthetic linkage to `data/raw/mvtec_ad`);
+  ground truth stays in a sibling `<loop>_world/` that is never mounted. `scripts/demo_loop.py`
+  builds its world with the same code.
+- `make loop-demo` (`scripts/stream_loop_demo.py`): streams the prepared run into the dev stack
+  until a new-defect case awaits confirmation; it does not confirm (the engineer does, on the
+  dashboard's Quality Loop page).
+
+### Fixed
+- Fresh clone: `make up-loop` crashed the diagnosis container with
+  `FileNotFoundError: '/app/library/library.jsonl'`. It now stops first with
+  "run `make loop-data` first"; diagnosis itself also names `make loop-data` if the library is missing.
+- Quality Loop page on the compose stack showed "API not reachable": the dashboard had no
+  `IQS_DASHBOARD__DIAGNOSIS_URL` and called `localhost` inside its own container. The loop
+  compose file now sets `http://diagnosis:8002`.
+- Default `IQS_LOOP_DIR` moved from `./data/quality_loop` (not git-ignored; Docker created it
+  as root when the folder was missing) to `./data/interim/quality_loop` (git-ignored).
+
 ## [Unreleased] — step 6 (cost-aware accept / reject / review)
 
 All euro values are **assumptions** (`configs/costs/example_costs.yaml`, sha256 `e860bf58b48c…`).

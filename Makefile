@@ -8,7 +8,7 @@ PROFILES ?= core
 .DEFAULT_GOAL := help
 .PHONY: help setup build config up down ps logs logs-once psql cypher smoke \
         db-migrate db-downgrade db-current db-history db-revision \
-        lint typecheck test test-integration test-e2e up-loop down-e2e pre-commit check
+        lint typecheck test test-integration test-e2e loop-data up-loop loop-demo down-e2e pre-commit check
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -27,8 +27,15 @@ LOOP_COMPOSE := $(COMPOSE) -f deploy/compose/docker-compose.loop.yml
 up: ## Start PROFILES (default core; PROFILES=apps adds the APIs) and wait until healthy
 	COMPOSE_PROFILES=$(PROFILES) $(COMPOSE) up -d --wait
 
-up-loop: ## Quality-loop stack: apps + vision/diagnosis workers (needs IQS_LOOP_DIR content)
+loop-data: ## Prepare IQS_LOOP_DIR for up-loop: case library + simulated run linked to data/raw/mvtec_ad
+	uv run --frozen python scripts/prepare_loop.py
+
+up-loop: ## Quality-loop stack: apps + vision/diagnosis workers (run make loop-data first)
+	@uv run --frozen python scripts/prepare_loop.py --check
 	COMPOSE_PROFILES=apps $(LOOP_COMPOSE) up -d --wait
+
+loop-demo: ## Stream images into the up-loop stack until a case awaits confirmation (not confirmed)
+	uv run --frozen python scripts/stream_loop_demo.py
 
 down: ## Stop and remove all containers (volumes are kept)
 	COMPOSE_PROFILES='*' $(LOOP_COMPOSE) down --remove-orphans

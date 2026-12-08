@@ -29,6 +29,11 @@ def build_case_service(settings: DiagnosisSettings) -> CaseService | None:
     d = settings.diagnosis
     if d.library_path is None:
         return None
+    if not d.library_path.is_file():
+        raise FileNotFoundError(
+            f"case library not found: {d.library_path}. On the compose loop stack it comes "
+            "from IQS_LOOP_DIR: run `make loop-data` first (see README)."
+        )
     taxonomy = load_taxonomy(settings.taxonomy_path)
     causes = [c.code for c in taxonomy.causes]
     calibration = CalibrationRun.load(d.calibration_run_path) if d.calibration_run_path else None

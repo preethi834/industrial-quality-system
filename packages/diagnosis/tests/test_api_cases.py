@@ -133,3 +133,15 @@ def test_cause_set_is_conformal_when_calibrated(
         cs = c.get(f"/v1/cases/{case_id}/cause-set", headers=H).json()
     assert cs["kind"] == "conformal" and cs["causes"][0] == "MACHINE.TOOL_WEAR"
     assert cs["alpha"] == 0.1 and "marginally" in cs["guarantee"]
+
+
+def test_missing_library_names_make_loop_data(tmp_path: Path) -> None:
+    """A configured but absent case library (fresh clone, loop data never prepared) fails
+    with one actionable message, not a bare FileNotFoundError from deep inside the ranker."""
+    from iqs_diagnosis.api.wiring import build_case_service
+
+    missing = tmp_path / "library/library.jsonl"
+    settings = DiagnosisSettings(_env_file=None, diagnosis={"library_path": missing})
+    with pytest.raises(FileNotFoundError, match=r"run `make loop-data` first") as exc:
+        build_case_service(settings)
+    assert str(missing) in str(exc.value)
