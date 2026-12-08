@@ -296,9 +296,7 @@ def test_quality_loop_on_compose_stack(stack: Stack) -> None:
         by: dict[str, int] = dict(
             c.execute(
                 text("SELECT type || ':' || status, count(*) FROM platform.events GROUP BY 1")
-            )
-            .tuples()
-            .all()
+            ).all()
         )
         n_cases = c.execute(text("SELECT count(*) FROM diagnosis.cases")).scalar()
         cal_rows = c.execute(text("SELECT count(*) FROM diagnosis.calibration_runs")).scalar()

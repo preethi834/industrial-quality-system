@@ -6,7 +6,7 @@ ALEMBIC  := uv run alembic -c infrastructure/database/alembic.ini
 PROFILES ?= core
 
 .DEFAULT_GOAL := help
-.PHONY: help setup build config up down ps logs logs-once psql cypher smoke \
+.PHONY: help setup env build config up down ps logs logs-once psql cypher smoke \
         db-migrate db-downgrade db-current db-history db-revision \
         lint typecheck test test-integration test-e2e loop-data up-loop loop-demo down-e2e pre-commit check
 
@@ -15,6 +15,9 @@ help: ## List targets
 
 setup: ## Install every workspace package + dev tools exactly as locked
 	uv sync --all-packages --frozen
+
+env: ## Create .env from .env.example with random passwords and API key (never overwrites)
+	uv run --frozen python scripts/make_env.py
 
 build: ## Build the images (vision, diagnosis, dashboard)
 	COMPOSE_PROFILES=apps $(COMPOSE) build

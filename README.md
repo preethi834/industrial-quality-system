@@ -99,13 +99,24 @@ checkpointer) · MCP · SimPy · DuckDB / Parquet · PostgreSQL 16 + pgvector ·
 SQLAlchemy 2 + Alembic · MLflow · Streamlit · Docker Compose · GitHub Actions · pytest,
 hypothesis, testcontainers · ruff, mypy, pre-commit
 
-## Quickstart
+## Requirements
 
-Needs Linux or WSL2, Docker and [uv](https://docs.astral.sh/uv/).
+- Linux or Windows with WSL2 (tested on Ubuntu under WSL2, 16 vCPU, about 10 GB RAM for the VM).
+- Docker Engine with Compose v2 (`docker compose version`), GNU make, git, curl.
+- [uv](https://docs.astral.sh/uv/); it installs Python 3.11 and every dependency from `uv.lock`.
+- Memory: the container limits of the full quality-loop stack add up to about 8 GB
+  (Neo4j 2 GB, vision 2 GB, Postgres, diagnosis and diagnosis worker 1 GB each, vision worker
+  and dashboard 0.5 GB each). Run one stack at a time on a 10 GB VM.
+- Disk: about 9 GB for the images (vision 3.2 GB, diagnosis 2.9 GB, dashboard 1.1 GB,
+  Neo4j and Postgres 1.6 GB), plus datasets and models if you add them.
+- Free host ports on 127.0.0.1: 5433 (Postgres), 7474 and 7687 (Neo4j), 8001 (vision),
+  8002 (diagnosis), 8501 (dashboard). Each can be moved, see [Troubleshooting](#troubleshooting).
+
+## Quickstart
 
 ```bash
 make setup                        # uv sync --all-packages --frozen
-cp .env.example .env              # set the passwords and IQS_API__KEYS
+make env                          # .env from .env.example with random passwords and API key
 make up                           # Postgres (127.0.0.1:5433) + Neo4j, waits until healthy
 make db-migrate                   # Alembic migrations
 make check                        # pre-commit hooks + unit/API tests (what CI runs)
@@ -133,6 +144,40 @@ Then open http://localhost:8501 → **Quality Loop**, pick the case and confirm 
 Run `make help` to list all targets. Model weights and datasets are never downloaded at runtime.
 They are listed in `configs/assets.yaml` and fetched only by explicit scripts, so a fresh
 checkout serves no trained models until you train or import them.
+
+## Troubleshooting
+
+**`required variable IQS_… is missing a value: set IQS_… in .env`** (from `make up` or any
+compose target): there is no `.env`, or a value in it is blank. Run `make env`. It never
+overwrites an existing `.env`; to start again, move the old file away first
+(`mv .env .env.old && make env`). A new database password only applies to new volumes: after
+`make down`, remove `iqs_pg_data` and `iqs_neo4j_data` (this deletes their data) or put the old
+passwords back.
+
+**`Bind for 127.0.0.1:<port> failed: port is already allocated`** (or "address already in
+use"): another container or program holds the port, often a second stack (`make down`,
+`make down-e2e`). Find it with `docker ps` and `ss -ltnp | grep :<port>`; on WSL2 also check
+Windows (`netstat -ano | findstr :<port>` in PowerShell), because a Windows program on the same
+port can win silently. Or move the port in `.env` and restart:
+
+| Service | Default | Variable in `.env` |
+| --- | --- | --- |
+| Postgres | 5433 | `IQS_DATABASE__PORT` (also used by `make db-migrate`) |
+| Neo4j browser / bolt | 7474 / 7687 | `IQS_NEO4J_HTTP_HOST_PORT` / `IQS_NEO4J_BOLT_HOST_PORT` |
+| Vision API | 8001 | `IQS_VISION_HOST_PORT` |
+| Diagnosis API | 8002 | `IQS_DIAGNOSIS_HOST_PORT` |
+| Dashboard | 8501 | `IQS_DASHBOARD_HOST_PORT` |
+
+`make smoke` and `make loop-demo` read the same variables.
+
+**`quality-loop data missing in … run 'make loop-data' first`** (from `make up-loop`): the case
+library and simulator run were never prepared on this checkout. Run `make loop-data` (needs
+MVTec AD under `data/raw/mvtec_ad`, see [Quality loop in the dashboard](#quality-loop-in-the-dashboard)).
+If it fails with `Permission denied` on `data/quality_loop`, that folder was created as root by
+an older `make up-loop`: remove it with `sudo rm -r data/quality_loop`.
+
+**Quality Loop page says "API not reachable"**: the stack was started with
+`make up PROFILES=apps`, which has no quality-loop configuration. Use `make up-loop`.
 
 ## Repository layout
 

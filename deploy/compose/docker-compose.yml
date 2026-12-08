@@ -126,7 +126,7 @@ services:
       IQS_API__KEYS: ${IQS_API__KEYS:?set IQS_API__KEYS in .env}
       IQS_DASHBOARD__VISION_URL: http://vision:8001
     ports:
-      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:${IQS_DASHBOARD_HOST_PORT:-8501}:8501"
     depends_on:
       vision:
         condition: service_healthy
