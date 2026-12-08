@@ -22,9 +22,8 @@ from typing import Any
 
 import httpx
 import pandas as pd
-from dotenv import dotenv_values
-
 import prepare_loop  # scripts/ is on sys.path when run as a script
+from dotenv import dotenv_values
 
 REPO = prepare_loop.REPO
 
@@ -78,7 +77,9 @@ def main() -> int:
 
     waiting = _awaiting(d)
     if waiting:
-        print(f"a case already awaits confirmation: {waiting[0]['title']} ({waiting[0]['case_id']})")
+        print(
+            f"a case already awaits confirmation: {waiting[0]['title']} ({waiting[0]['case_id']})"
+        )
         print("open http://localhost:8501 -> Quality Loop and confirm it there.")
         return 0
 
