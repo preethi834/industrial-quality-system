@@ -17,7 +17,8 @@ and removes the stack. The script plays the world and, with ``--oracle``, the en
 reads ground truth; the services never can (only ``observed/`` is mounted).
 
 ``data/`` and ``models/`` are only read. Models are bind-mounted read-only into the vision
-container; the world (runs, linkage, library) lives in ``.demo-work/`` (git-ignored).
+container; the world (runs, linkage, library) lives in ``.demo-work/`` (git-ignored), built
+with ``scripts/prepare_loop.py`` (the same world ``make loop-data`` prepares for the dev stack).
 
 Needs ``make build`` first and ``make down`` (one stack at a time on the 10 GB VM).
 """
@@ -40,17 +41,16 @@ from typing import Any
 
 import httpx
 import pandas as pd
+import prepare_loop  # scripts/ is on sys.path when run as a script
 from sqlalchemy import create_engine, text
 
 REPO = Path(__file__).resolve().parents[1]
 WORK = REPO / ".demo-work"
 PROJECT = "iqs-demo"
 COMPOSE_FILES = ("deploy/compose/docker-compose.yml", "deploy/compose/docker-compose.loop.yml")
-CATEGORY = "metal_nut"
-POOL = REPO / "data/raw/mvtec_ad"
+CATEGORY = prepare_loop.CATEGORY
+POOL = prepare_loop.DEFAULT_POOL
 MODELS = REPO / "models"
-SCENARIOS = REPO / "configs/simulator/scenarios"
-NOVEL_SCENARIOS = ("drive_fault_m1", "handling_error_shift_b")
 PORTS = {"pg": 25433, "bolt": 27687, "http": 27474, "vision": 28001, "diagnosis": 28002}
 LABEL = (
     "REAL MVTec AD metal_nut images, step-1 deploy PatchCore with step-2 conformal threshold; "
@@ -65,57 +65,13 @@ def log(msg: str) -> None:
 # ------------------------------------------------------------------ world
 
 
-def build_library(path: Path, root: Path) -> int:
-    from iqs_common.taxonomy import load_taxonomy
-    from iqs_diagnosis.evaluation.labels import load_case_label
-    from iqs_diagnosis.ingestion.simulator import load_case
-    from iqs_diagnosis.retrieval.library import LibraryRecord, write_library_file
-    from iqs_diagnosis.symptoms import extract_profile
-    from iqs_diagnosis.symptoms.vocabulary import load_vocabulary
-    from iqs_sim.pipeline import run_scenario
-    from iqs_sim.scenarios import load_scenario
-
-    taxonomy = load_taxonomy(REPO / "configs/taxonomy/causes.yaml")
-    vocab = load_vocabulary(REPO / "configs/diagnosis/symptoms.yaml")
-    records = []
-    for sc in sorted(SCENARIOS.glob("*.yaml")):
-        if sc.stem in NOVEL_SCENARIOS:
-            continue
-        run = root / sc.stem
-        run_scenario(load_scenario(sc), run, taxonomy)
-        case, label = load_case(run), load_case_label(run)
-        if case is not None and label is not None:
-            records.append(
-                LibraryRecord(
-                    profile=extract_profile(case, vocab),
-                    cause_code=label.cause_code,
-                    source="simulator",
-                    confirmed_by="simulator_ground_truth",
-                )
-            )
-    write_library_file(path, records)
-    return len(records)
-
-
 def build_world(scenario_name: str, seed: int, run_id: str) -> dict[str, Any]:
-    from iqs_common.taxonomy import load_taxonomy
-    from iqs_sim.linker import LinkageConfig, read_manifest, write_linkage
-    from iqs_sim.pipeline import run_scenario
-    from iqs_sim.scenarios import load_scenario
+    from iqs_sim.linker import read_manifest
 
     if WORK.exists():
         shutil.rmtree(WORK)
-    (WORK / "loop").mkdir(parents=True)
-    n_lib = build_library(WORK / "loop/library/library.jsonl", WORK / "library_runs")
-    taxonomy = load_taxonomy(REPO / "configs/taxonomy/causes.yaml")
-    scenario = load_scenario(SCENARIOS / f"{scenario_name}.yaml").with_overrides(seed=seed)
-    world = WORK / "world" / run_id
-    run_scenario(scenario, world, taxonomy)
-    cfg = LinkageConfig.load(REPO / "configs/simulator/image_linkage.yaml")
-    info = write_linkage(world, POOL, CATEGORY, cfg)  # writes into the world dir only
-    shutil.copytree(world / "observed", WORK / "loop/runs" / run_id / "observed")
-    for p in [WORK, *WORK.joinpath("loop").rglob("*")]:
-        p.chmod(0o755 if p.is_dir() else 0o644)
+    w = prepare_loop.build_world(WORK / "loop", WORK / "world", scenario_name, seed, run_id, POOL)
+    world: Path = w["world"]
     faults_path = world / "ground_truth" / "faults.parquet"
     faults = pd.read_parquet(faults_path) if faults_path.exists() else pd.DataFrame()
     return {
@@ -123,8 +79,8 @@ def build_world(scenario_name: str, seed: int, run_id: str) -> dict[str, Any]:
         "manifest": read_manifest(world).sort_values("seq").reset_index(drop=True),
         "true_cause": None if faults.empty else str(faults["cause_code"].iloc[0]),
         "onset": None if faults.empty else pd.Timestamp(faults["onset_ts"].iloc[0]),
-        "library_cases": n_lib,
-        "linkage_info": {k: v for k, v in info.items() if isinstance(v, str | int | float)},
+        "library_cases": w["library_cases"],
+        "linkage_info": w["linkage_info"],
     }
 
 

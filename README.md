@@ -115,6 +115,21 @@ make smoke                            # /health, /ready, API key check
 make down                             # stop containers, keep volumes
 ```
 
+### Quality loop in the dashboard
+
+Needs `make build`, MVTec AD under `data/raw/mvtec_ad` (a read-only link is enough) and the
+step-1 `metal_nut` deploy model in `models/`. Data: real images, simulated process data,
+synthetic image-to-part linkage.
+
+```bash
+make up && make db-migrate   # databases + migrations
+make loop-data               # case library + simulated run into IQS_LOOP_DIR (git-ignored)
+make up-loop                 # apps + workers; stops with a clear message if loop-data is missing
+make loop-demo               # stream images until a new-defect case awaits confirmation
+```
+
+Then open http://localhost:8501 → **Quality Loop**, pick the case and confirm the root cause.
+
 Run `make help` to list all targets. Model weights and datasets are never downloaded at runtime.
 They are listed in `configs/assets.yaml` and fetched only by explicit scripts, so a fresh
 checkout serves no trained models until you train or import them.

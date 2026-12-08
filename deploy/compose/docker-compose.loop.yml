@@ -12,10 +12,11 @@
 # The blueprint's "--profile core" for gate 1 = this repo's `apps` profile + this file
 # (our `core` profile is the databases only, ADR-001).
 #
-# Host directories (IQS_LOOP_DIR, default ./data/quality_loop):
+# Host directories (IQS_LOOP_DIR, default ./data/interim/quality_loop, git-ignored;
+# prepared by `make loop-data`, checked by `make up-loop`):
 #   <loop>/runs/<run-id>/observed/   simulator OBSERVED tables only (read-only into diagnosis)
 #   <loop>/library/library.jsonl     case library (read-only into diagnosis)
-#   <loop>/models/patchcore/...      detectors served by vision (IQS_LOOP_MODELS_DIR)
+#   IQS_LOOP_MODELS_DIR (default ./models): detectors served by vision
 # Ground truth and the linker manifest (<run>/ground_truth, <run>/linkage) are the world's
 # side and are mounted into NO service.
 
@@ -45,8 +46,8 @@ x-diagnosis-loop-env: &diagnosis-loop-env
   IQS_NEO4J__PASSWORD: ${IQS_NEO4J__PASSWORD:?set IQS_NEO4J__PASSWORD in .env}
 
 x-diagnosis-loop-volumes: &diagnosis-loop-volumes
-  - ${IQS_LOOP_DIR:-./data/quality_loop}/runs:/app/runs:ro
-  - ${IQS_LOOP_DIR:-./data/quality_loop}/library:/app/library:ro
+  - ${IQS_LOOP_DIR:-./data/interim/quality_loop}/runs:/app/runs:ro
+  - ${IQS_LOOP_DIR:-./data/interim/quality_loop}/library:/app/library:ro
 
 services:
   vision:
@@ -60,6 +61,15 @@ services:
     environment:
       <<: *diagnosis-loop-env
     volumes: *diagnosis-loop-volumes
+
+  dashboard:
+    environment:
+      # The Quality Loop page calls diagnosis too; its default (localhost) is the dashboard
+      # container itself.
+      IQS_DASHBOARD__DIAGNOSIS_URL: http://diagnosis:8002
+    depends_on:
+      diagnosis:
+        condition: service_healthy
 
   vision-worker:
     image: iqs-vision:dev
