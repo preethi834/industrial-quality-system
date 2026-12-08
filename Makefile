@@ -8,7 +8,7 @@ PROFILES ?= core
 .DEFAULT_GOAL := help
 .PHONY: help setup env build config up down ps logs logs-once psql cypher smoke \
         db-migrate db-downgrade db-current db-history db-revision \
-        lint typecheck test test-integration test-e2e loop-data up-loop loop-demo down-e2e pre-commit check
+        lint typecheck test test-integration test-e2e loop-data up-loop loop-demo demo demo-down down-e2e pre-commit check
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -39,6 +39,12 @@ up-loop: ## Quality-loop stack: apps + vision/diagnosis workers (run make loop-d
 
 loop-demo: ## Stream images into the up-loop stack until a case awaits confirmation (not confirmed)
 	uv run --frozen python scripts/stream_loop_demo.py
+
+demo: ## Zero-download SYNTHETIC demo on its own stack iqs-synth (make down first; needs make build)
+	uv run --frozen python scripts/synthetic_demo.py
+
+demo-down: ## Remove the synthetic demo stack iqs-synth and its volumes (dev stack untouched)
+	COMPOSE_PROFILES='*' $(LOOP_COMPOSE) -p iqs-synth down -v --remove-orphans
 
 down: ## Stop and remove all containers (volumes are kept)
 	COMPOSE_PROFILES='*' $(LOOP_COMPOSE) down --remove-orphans

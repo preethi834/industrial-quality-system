@@ -3,6 +3,24 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
 
+## [Unreleased] — fresh-clone setup, part B
+
+### Added
+- `make demo` (`scripts/synthetic_demo.py`): zero-download SYNTHETIC demo on its own compose
+  project `iqs-synth` (own volumes; `models/`, `data/` and the dev databases untouched). Builds
+  synthetic stripe images, a tiny random-init PatchCore, the case library and a simulated
+  tool-wear run in `.synthetic-demo/` (git-ignored), applies the migrations and streams until a
+  case awaits confirmation (never confirms). 79 s on the dev laptop after `make build`.
+  `make demo-down` removes the demo stack and its volumes.
+- `.github/workflows/fresh-clone.yml`: `make setup` → `make env` → `make build` → `make demo` →
+  smoke → one case awaits confirmation → clean `git status`; on pull requests and on demand.
+- `scripts/prepare_loop.build_synthetic_world`; `scripts/stream_loop_demo.stream_until_case`
+  shared by `make loop-demo` and `make demo`; the e2e fixture uses the shared case-library
+  builder.
+- `scripts/smoke_test.sh` inspects a `make demo` sample image when no MVTec image is present.
+- README: fresh-clone Quickstart (`make env` → `make build` → `make demo`); Troubleshooting for
+  the demo/dev port clash and for "No detector models installed".
+
 ## [Unreleased] — fresh-clone setup, part A
 
 ### Added

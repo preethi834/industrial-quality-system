@@ -55,3 +55,5 @@ reports/logs/
 # Step-7 e2e world + mounted stack files (tests/e2e/conftest.py)
 .e2e-work/
 .demo-work/
+# `make demo` synthetic world + mounted stack files (scripts/synthetic_demo.py)
+.synthetic-demo/

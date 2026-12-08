@@ -114,9 +114,32 @@ hypothesis, testcontainers · ruff, mypy, pre-commit
 
 ## Quickstart
 
+From a fresh clone to a working dashboard, with no dataset or model download:
+
 ```bash
-make setup                        # uv sync --all-packages --frozen
-make env                          # .env from .env.example with random passwords and API key
+make setup    # uv sync --all-packages --frozen
+make env      # .env from .env.example with random passwords and API key
+make build    # vision, diagnosis and dashboard images (the slow step on the first run)
+make demo     # SYNTHETIC demo on its own stack iqs-synth; waits until a case needs confirmation
+```
+
+Then open http://localhost:8501:
+
+- **Quality Loop**: a new-defect cluster has opened a root-cause case. Pick it, choose a cause,
+  enter your name and click **Confirm root cause**; the cluster is then named.
+- **Defect Inspection**: category `synthetic`; `make demo` prints sample images to upload
+  (good and defect).
+
+Everything in this demo is **synthetic**: stripe images with drawn defects, a tiny PatchCore with
+a random-init backbone, simulated process data and synthetic image-to-part linkage. It shows how
+the system works end to end, not how well it detects real defects. `make demo` took 79 s on the
+machine under [Requirements](#requirements) once the images were built (20 s to build the
+synthetic world, 39 s to start the stack, 20 s to stream until the case was waiting).
+`make demo-down` removes the demo stack and its volumes; it never touches the dev stack.
+
+### Development
+
+```bash
 make up                           # Postgres (127.0.0.1:5433) + Neo4j, waits until healthy
 make db-migrate                   # Alembic migrations
 make check                        # pre-commit hooks + unit/API tests (what CI runs)
@@ -175,6 +198,15 @@ library and simulator run were never prepared on this checkout. Run `make loop-d
 MVTec AD under `data/raw/mvtec_ad`, see [Quality loop in the dashboard](#quality-loop-in-the-dashboard)).
 If it fails with `Permission denied` on `data/quality_loop`, that folder was created as root by
 an older `make up-loop`: remove it with `sudo rm -r data/quality_loop`.
+
+**`make demo` says the dev stack is running**: both stacks use the same host ports. Run
+`make down` (the dev volumes are kept), then `make demo`. To go back: `make demo-down`, then
+`make up-loop` or `make up PROFILES=apps`.
+
+**Defect Inspection says "No detector models installed"**: the vision service found no model in
+`models/` (a fresh clone has none). For a quick look, run `make demo`, which serves a tiny
+synthetic model on its own stack. Real models are trained with `scripts/train_detector.py`
+on MVTec AD (see [data/README.md](data/README.md)).
 
 **Quality Loop page says "API not reachable"**: the stack was started with
 `make up PROFILES=apps`, which has no quality-loop configuration. Use `make up-loop`.
