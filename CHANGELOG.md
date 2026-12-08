@@ -3,6 +3,19 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
 
+## [Unreleased] — fresh-clone setup, part A
+
+### Added
+- `make env` (`scripts/make_env.py`): creates `.env` from `.env.example` with random hex
+  passwords and API key (mode 600); never overwrites an existing `.env`; secrets never printed.
+- `IQS_DASHBOARD_HOST_PORT` (default 8501) for the dashboard's host port, like the other
+  `IQS_*_HOST_PORT` variables; `scripts/smoke_test.sh` reads the port variables too.
+- README: Requirements and Troubleshooting (missing `.env`, ports in use, missing loop data,
+  Quality Loop page not reachable); Quickstart uses `make env`.
+
+### Fixed
+- `tests/e2e/test_quality_loop.py`: SQLAlchemy 2.1 `SADeprecationWarning` for `Result.tuples()`.
+
 ## [Unreleased] — dev loop stack setup (after `v0.1-step7`)
 
 ### Added

@@ -5,13 +5,21 @@
 # Reads IQS_API__KEYS from the repo-root .env. Exits non-zero on the first failure.
 # Vision: if models are installed, a real MVTec image (if present locally) must come back
 # with a score, decision and heatmap; otherwise POST /v1/inspections must answer 501.
-# The dashboard (:8501) is checked when it is running.
+# The dashboard (:8501) is checked when it is running. Ports follow IQS_*_HOST_PORT.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-key=$(grep -E '^IQS_API__KEYS=' .env | cut -d= -f2- | cut -d, -f1)
+[[ -f .env ]] || { echo ".env missing: run make env" >&2; exit 1; }
+envval() {  # envval NAME DEFAULT: shell environment, then .env, then DEFAULT (as compose does)
+  local v=${!1:-}
+  [[ -n "$v" ]] || v=$(grep -E "^$1=" .env | tail -1 | cut -d= -f2-)
+  printf '%s' "${v:-$2}"
+}
+key=$(envval IQS_API__KEYS "" | cut -d, -f1)
 [[ -n "$key" ]] || { echo "IQS_API__KEYS is empty in .env" >&2; exit 1; }
-ports=${SMOKE_PORTS:-8001 8002}
+vision_port=$(envval IQS_VISION_HOST_PORT 8001)
+dash_port=$(envval IQS_DASHBOARD_HOST_PORT 8501)
+ports=${SMOKE_PORTS:-$vision_port $(envval IQS_DIAGNOSIS_HOST_PORT 8002)}
 
 expect() {  # expect <status> <url> [curl args...]
   local want=$1 url=$2; shift 2
@@ -33,8 +41,8 @@ for port in $ports; do
   expect 200 "$base/v1/capabilities" -H "X-API-Key: ${key}"
 done
 
-if [[ " $ports " == *" 8001 "* ]]; then
-  base=http://127.0.0.1:8001
+if [[ " $ports " == *" $vision_port "* ]]; then
+  base=http://127.0.0.1:${vision_port}
   models=$(curl -s --max-time 10 -H "X-API-Key: ${key}" "$base/v1/models")
   category=$(printf '%s' "$models" | python3 -c 'import json,sys; m=json.load(sys.stdin); print(m[0]["category"] if m else "")')
   tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
@@ -63,7 +71,7 @@ print("ok   inspection", r["category"], "score=" + format(r["score"], ".3f"),
   fi
 fi
 
-if curl -s -o /dev/null --max-time 2 http://127.0.0.1:8501/_stcore/health; then
-  expect 200 http://127.0.0.1:8501/_stcore/health
+if curl -s -o /dev/null --max-time 2 "http://127.0.0.1:${dash_port}/_stcore/health"; then
+  expect 200 "http://127.0.0.1:${dash_port}/_stcore/health"
 fi
 echo "smoke test passed"
