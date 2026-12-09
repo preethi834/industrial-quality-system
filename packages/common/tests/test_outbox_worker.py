@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import threading
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -17,7 +19,12 @@ from iqs_common.events import (
     NewDefectClusterPayload,
 )
 from iqs_common.outbox import OutboxStatus
-from iqs_common.outbox_worker import InMemoryOutbox, run_worker
+from iqs_common.outbox_worker import (
+    HEARTBEAT_ENV,
+    InMemoryOutbox,
+    heartbeat_from_env,
+    run_worker,
+)
 
 NOW = datetime(2026, 11, 21, 12, 0, tzinfo=UTC)
 CLUSTER = {EventType.NEW_DEFECT_CLUSTER}
@@ -134,3 +141,20 @@ def test_run_worker_stops() -> None:
     stop = threading.Event()
     stop.set()
     assert run_worker(box, CLUSTER, lambda _: None, stop=stop) == 0
+
+
+def test_run_worker_touches_heartbeat(tmp_path: Path) -> None:
+    beat = tmp_path / "heartbeat"
+    run_worker(InMemoryOutbox(), CLUSTER, lambda _: None, max_batches=1, heartbeat=beat)
+    assert beat.is_file()
+    old = beat.stat().st_mtime - 60
+    os.utime(beat, (old, old))
+    run_worker(InMemoryOutbox(), CLUSTER, lambda _: None, max_batches=1, heartbeat=beat)
+    assert beat.stat().st_mtime > old  # touched again on the next loop
+
+
+def test_heartbeat_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(HEARTBEAT_ENV, raising=False)
+    assert heartbeat_from_env() is None
+    monkeypatch.setenv(HEARTBEAT_ENV, "/tmp/x")
+    assert heartbeat_from_env() == Path("/tmp/x")

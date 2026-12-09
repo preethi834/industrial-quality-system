@@ -1,0 +1,81 @@
+# The README fresh-clone path on a clean runner: make setup -> make env -> make build ->
+# make demo (SYNTHETIC images, tiny random-init model, own compose project iqs-synth) ->
+# smoke test -> one case awaits confirmation -> no file left behind in git's view.
+# Pull requests and on demand only (not on every push): it builds all images.
+name: fresh-clone
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fresh-clone-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.8"
+  UV_FROZEN: "1"
+
+jobs:
+  fresh-clone:
+    name: make env, build, demo, smoke (synthetic data)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      # Same reason as docker.yml: the images plus the host venv do not fit the runner's
+      # default free disk. Plain shell, no third-party action.
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          docker system prune -af
+          df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Tool versions (Compose behaviour differs between versions)
+        run: |
+          docker version --format 'engine {{.Server.Version}}'
+          docker compose version
+      - name: make setup
+        run: make setup
+      - name: make env (random secrets, never printed or uploaded)
+        run: |
+          make env
+          make env | grep -q "kept existing"   # second run must not overwrite
+      - name: make build
+        run: make build
+      - name: Prune build cache
+        run: |
+          docker builder prune -af
+          df -h /
+      - name: make demo
+        run: make demo
+      - name: Smoke test (APIs, dashboard, one synthetic inspection)
+        run: make smoke
+      - name: One vision case awaits confirmation
+        run: |
+          key=$(grep -E '^IQS_API__KEYS=' .env | cut -d= -f2- | cut -d, -f1)
+          curl -sf -H "X-API-Key: ${key}" "http://127.0.0.1:8002/v1/cases?source=vision" \
+            | python3 -c '
+          import json, sys
+          cases = json.load(sys.stdin)
+          waiting = [c for c in cases if c["phase"] == "awaiting_confirmation"]
+          assert len(cases) == 1 and len(waiting) == 1, [(c["title"], c["phase"]) for c in cases]
+          print("ok   case awaits confirmation:", waiting[0]["title"])'
+      - name: Nothing new or changed in git's view (generated files stay ignored)
+        run: |
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -p iqs-synth logs --tail 200
+      - name: make demo-down
+        if: always()
+        run: make demo-down

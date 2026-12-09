@@ -124,6 +124,41 @@ def build_world(
     }
 
 
+def build_synthetic_world(
+    loop: Path, world_root: Path, category: str, seed: int, run_id: str
+) -> dict[str, Any]:
+    """Zero-download world (``make demo``): SYNTHETIC stripe images (``iqs_vision.testing``),
+    a tiny random-init PatchCore fitted on them, the same case library and a SIMULATED
+    ``tool_wear_m1`` run linked SYNTHETICALLY with the linkage config's ``toy`` rules.
+
+    Images stay in ``<world_root>/images`` (host side; the demo sends them over HTTP); the
+    model goes to ``<loop>/models/patchcore`` (mounted read-only into vision)."""
+    from iqs_common.taxonomy import load_taxonomy
+    from iqs_sim.linker import LinkageConfig, write_linkage
+    from iqs_sim.pipeline import run_scenario
+    from iqs_sim.scenarios import load_scenario
+    from iqs_vision.testing import make_tiny_model
+
+    for d in (loop / "library", loop / "runs", loop / "models", world_root):
+        if d.exists():
+            shutil.rmtree(d)
+    loop.mkdir(parents=True, exist_ok=True)
+    n_lib = build_library(loop / LIBRARY, world_root / "library_runs")
+    pool = world_root / "images"
+    make_tiny_model(loop / "models/patchcore", pool, category)  # also writes the images
+    taxonomy = load_taxonomy(REPO / "configs/taxonomy/causes.yaml")
+    scenario = load_scenario(SCENARIOS / "tool_wear_m1.yaml").with_overrides(seed=seed)
+    world = world_root / run_id
+    run_scenario(scenario, world, taxonomy)
+    cfg = LinkageConfig.load(REPO / "configs/simulator/image_linkage.yaml")
+    cfg = cfg.model_copy(update={"categories": {category: cfg.categories["toy"]}})
+    write_linkage(world, pool, category, cfg)
+    shutil.copytree(world / "observed", loop / "runs" / run_id / "observed")
+    for p in [loop, *loop.rglob("*")]:  # containers run as uid 10001
+        p.chmod(0o755 if p.is_dir() else 0o644)
+    return {"world": world, "pool": pool, "library_cases": n_lib}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--check", action="store_true", help="only check that the data is in place")

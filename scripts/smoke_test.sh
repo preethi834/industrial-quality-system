@@ -3,7 +3,7 @@
 #   make up PROFILES=apps   && scripts/smoke_test.sh            (vision + diagnosis)
 #   make up PROFILES=vision && SMOKE_PORTS=8001 scripts/smoke_test.sh
 # Reads IQS_API__KEYS from the repo-root .env. Exits non-zero on the first failure.
-# Vision: if models are installed, a real MVTec image (if present locally) must come back
+# Vision: if models are installed, a local MVTec (or `make demo` synthetic) image must come back
 # with a score, decision and heatmap; otherwise POST /v1/inspections must answer 501.
 # The dashboard (:8501) is checked when it is running. Ports follow IQS_*_HOST_PORT.
 set -euo pipefail
@@ -52,6 +52,8 @@ if [[ " $ports " == *" $vision_port "* ]]; then
     expect 501 "$base/v1/inspections" -H "X-API-Key: ${key}" -F "file=@$tmp/x.png;type=image/png" -F category=bottle
   else
     img=$(ls data/raw/mvtec_ad/"$category"/test/*/000.png 2>/dev/null | tail -1 || true)
+    # `make demo`: its synthetic sample images (category "synthetic")
+    [[ -n "$img" ]] || img=$(ls .synthetic-demo/world/images/"$category"/test/*/000.png 2>/dev/null | tail -1 || true)
     expect 401 "$base/v1/inspections" -F "file=@$tmp/x.txt;type=image/png" -F "category=$category"
     expect 415 "$base/v1/inspections" -H "X-API-Key: ${key}" -F "file=@$tmp/x.txt;type=text/plain" -F "category=$category"
     if [[ -n "$img" ]]; then
@@ -66,7 +68,7 @@ thr = "none" if r["threshold"] is None else format(r["threshold"], ".3f")
 print("ok   inspection", r["category"], "score=" + format(r["score"], ".3f"),
       "thr=" + thr, r["decision"], format(r["latency_ms"], ".0f"), "ms")'
     else
-      echo "skip real-image inspection (no local MVTec image for $category)"
+      echo "skip image inspection (no local MVTec or synthetic image for $category)"
     fi
   fi
 fi

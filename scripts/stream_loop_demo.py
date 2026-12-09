@@ -37,6 +37,72 @@ def _awaiting(d: httpx.Client) -> list[dict[str, Any]]:
     return [c for c in cases if c["phase"] == "awaiting_confirmation"]
 
 
+class StreamError(RuntimeError):
+    """The stream ended without a case awaiting confirmation (message says what to do)."""
+
+
+def stream_until_case(
+    v: httpx.Client,
+    d: httpx.Client,
+    *,
+    world: Path,
+    pool: Path,
+    category: str,
+    run_id: str,
+    data_label: str,
+    fresh_start: str,
+    pre_onset: int = 30,
+    timeout_s: float = 600,
+) -> tuple[dict[str, Any], bool]:
+    """Stream the linked run until a new-defect case awaits confirmation; never confirms.
+
+    Returns (case, already_waiting): a case that already awaits confirmation is returned as
+    is, without streaming. ``world`` is the full run (manifest + ground truth, host side).
+    """
+    waiting = _awaiting(d)
+    if waiting:
+        return waiting[0], True
+
+    from iqs_sim.linker import read_manifest
+
+    m = read_manifest(world).sort_values("seq").reset_index(drop=True)
+    faults = pd.read_parquet(world / "ground_truth/faults.parquet")
+    onset = pd.Timestamp(faults["onset_ts"].iloc[0])
+    start = max(0, int((m["inspected_ts"] < onset).sum()) - pre_onset)
+    print(f"streaming run {run_id} from part {start} ({data_label})", flush=True)
+    alert: dict[str, Any] | None = None
+    for n, row in enumerate(m.iloc[start:].itertuples(), 1):
+        r = v.post(
+            "/v1/discovery/inspect",
+            files={"file": (Path(row.image).name, (pool / row.image).read_bytes(), "image/png")},
+            data={
+                "category": category,
+                "part_id": row.part_id,
+                "run_id": run_id,
+                "line_id": "L1",
+                "inspected_at": pd.Timestamp(row.inspected_ts).isoformat(),
+            },
+        )
+        r.raise_for_status()
+        res = r.json()
+        if res.get("alert_event_id"):
+            alert = res
+            print(f"alert after {n} parts: cluster {res['cluster_id']}", flush=True)
+            break
+    if alert is None:
+        raise StreamError(
+            "no new cluster alert in the whole run (a cluster from an earlier demo may "
+            f"already be named). For a fresh start: {fresh_start}"
+        )
+    deadline = time.monotonic() + timeout_s
+    while time.monotonic() < deadline:
+        waiting = [c for c in _awaiting(d) if c["source_cluster_id"] == alert["cluster_id"]]
+        if waiting:
+            return waiting[0], False
+        time.sleep(1)
+    raise StreamError("no case reached awaiting_confirmation in time (check the service logs)")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--pre-onset", type=int, default=30, help="parts streamed before the fault")
@@ -75,62 +141,31 @@ def main() -> int:
         print("error: APIs not reachable: run `make up-loop` first", file=sys.stderr)
         return 1
 
-    waiting = _awaiting(d)
-    if waiting:
-        print(
-            f"a case already awaits confirmation: {waiting[0]['title']} ({waiting[0]['case_id']})"
+    run_id = meta["run_id"]
+    try:
+        case, existed = stream_until_case(
+            v,
+            d,
+            world=prepare_loop.world_dir(loop) / run_id,
+            pool=Path(meta["pool"]),
+            category=meta["category"],
+            run_id=run_id,
+            data_label="REAL images, SIMULATED process data",
+            fresh_start=(
+                "make down, remove the iqs_pg_data and iqs_neo4j_data volumes, then make up, "
+                "make db-migrate, make up-loop."
+            ),
+            pre_onset=args.pre_onset,
+            timeout_s=args.timeout,
         )
-        print("open http://localhost:8501 -> Quality Loop and confirm it there.")
-        return 0
-
-    from iqs_sim.linker import read_manifest
-
-    run_id, category, pool = meta["run_id"], meta["category"], Path(meta["pool"])
-    world = prepare_loop.world_dir(loop) / run_id
-    m = read_manifest(world).sort_values("seq").reset_index(drop=True)
-    faults = pd.read_parquet(world / "ground_truth/faults.parquet")
-    onset = pd.Timestamp(faults["onset_ts"].iloc[0])
-    start = max(0, int((m["inspected_ts"] < onset).sum()) - args.pre_onset)
-    print(f"streaming run {run_id} from part {start} (REAL images, SIMULATED process data)")
-    alert: dict[str, Any] | None = None
-    for n, row in enumerate(m.iloc[start:].itertuples(), 1):
-        r = v.post(
-            "/v1/discovery/inspect",
-            files={"file": (Path(row.image).name, (pool / row.image).read_bytes(), "image/png")},
-            data={
-                "category": category,
-                "part_id": row.part_id,
-                "run_id": run_id,
-                "line_id": "L1",
-                "inspected_at": pd.Timestamp(row.inspected_ts).isoformat(),
-            },
-        )
-        r.raise_for_status()
-        res = r.json()
-        if res.get("alert_event_id"):
-            alert = res
-            print(f"alert after {n} parts: cluster {res['cluster_id']}")
-            break
-    if alert is None:
-        print(
-            "error: no new cluster alert in the whole run (a cluster from an earlier demo may "
-            "already be named). For a fresh start: make down, remove the iqs_pg_data and "
-            "iqs_neo4j_data volumes, then make up, make db-migrate, make up-loop.",
-            file=sys.stderr,
-        )
+    except StreamError as exc:
+        print(f"error: {exc}", file=sys.stderr)
         return 1
-
-    deadline = time.monotonic() + args.timeout
-    while time.monotonic() < deadline:
-        waiting = [c for c in _awaiting(d) if c["source_cluster_id"] == alert["cluster_id"]]
-        if waiting:
-            case = waiting[0]
-            print(f"case awaits confirmation: {case['title']} ({case['case_id']})")
-            print("open http://localhost:8501 -> Quality Loop and confirm it there.")
-            return 0
-        time.sleep(1)
-    print("error: no case reached awaiting_confirmation in time (make logs)", file=sys.stderr)
-    return 1
+    state = "a case already awaits confirmation" if existed else "case awaits confirmation"
+    print(f"{state}: {case['title']} ({case['case_id']})")
+    port = _setting("IQS_DASHBOARD_HOST_PORT", "8501")
+    print(f"open http://localhost:{port} -> Quality Loop and confirm it there.")
+    return 0
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ services never can.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import secrets
@@ -44,13 +45,9 @@ COMPOSE_FILES = (
     "deploy/compose/docker-compose.e2e.yml",
 )
 SCENARIO = REPO_ROOT / "configs/simulator/scenarios/tool_wear_m1.yaml"
-SCENARIOS = REPO_ROOT / "configs/simulator/scenarios"
 TAXONOMY = REPO_ROOT / "configs/taxonomy/causes.yaml"
-VOCABULARY = REPO_ROOT / "configs/diagnosis/symptoms.yaml"
 LINKAGE = REPO_ROOT / "configs/simulator/image_linkage.yaml"
 CALIBRATION = "configs/diagnosis/calibration/cal_dx_corpus_v2_dev_a010.json"
-# Kept out of the library so the agent can meet them as new problems (as agent_fixtures).
-NOVEL_SCENARIOS = ("drive_fault_m1", "handling_error_shift_b")
 PORTS = {"pg": 15433, "bolt": 17687, "neo4j_http": 17474, "vision": 18001, "diagnosis": 18002}
 
 
@@ -103,37 +100,14 @@ def _repeats() -> int:
 
 
 def _library(path: Path, root: Path) -> int:
-    """Case library from the reference scenarios (simulator ground-truth causes)."""
-    from iqs_common.taxonomy import load_taxonomy
-    from iqs_diagnosis.evaluation.labels import load_case_label
-    from iqs_diagnosis.ingestion.simulator import load_case
-    from iqs_diagnosis.retrieval.library import LibraryRecord, write_library_file
-    from iqs_diagnosis.symptoms import extract_profile
-    from iqs_diagnosis.symptoms.vocabulary import load_vocabulary
-    from iqs_sim.pipeline import run_scenario
-    from iqs_sim.scenarios import load_scenario
-
-    taxonomy = load_taxonomy(TAXONOMY)
-    vocab = load_vocabulary(VOCABULARY)
-    records = []
-    for sc in sorted(SCENARIOS.glob("*.yaml")):
-        if sc.stem in NOVEL_SCENARIOS:
-            continue
-        run = root / sc.stem
-        run_scenario(load_scenario(sc), run, taxonomy)
-        case, label = load_case(run), load_case_label(run)
-        if case is None or label is None:
-            continue
-        records.append(
-            LibraryRecord(
-                profile=extract_profile(case, vocab),
-                cause_code=label.cause_code,
-                source="simulator",
-                confirmed_by="simulator_ground_truth",
-            )
-        )
-    write_library_file(path, records)
-    return len(records)
+    """Case library from the reference scenarios (shared with make loop-data and make demo)."""
+    spec = importlib.util.spec_from_file_location(
+        "prepare_loop", REPO_ROOT / "scripts/prepare_loop.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return int(mod.build_library(path, root))
 
 
 def _world(work: Path, repeats: int) -> tuple[list[WorldRun], dict[str, Any]]:

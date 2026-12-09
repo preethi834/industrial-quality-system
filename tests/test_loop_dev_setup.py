@@ -44,7 +44,7 @@ def test_loop_dir_default_is_git_ignored() -> None:
 
 
 @pytest.mark.skipif(shutil.which("docker") is None, reason="docker CLI not installed")
-def test_resolved_compose_config_sets_dashboard_diagnosis_url(tmp_path: Path) -> None:
+def test_resolved_compose_config_dashboard_url_and_healthchecks(tmp_path: Path) -> None:
     """`docker compose config` (no daemon needed) with dummy values, as `make up-loop` runs it."""
     env_file = tmp_path / "dummy.env"
     env_file.write_text(
@@ -91,6 +91,28 @@ def test_resolved_compose_config_sets_dashboard_diagnosis_url(tmp_path: Path) ->
     env = services["dashboard"]["environment"]
     assert env["IQS_DASHBOARD__DIAGNOSIS_URL"] == "http://diagnosis:8002"
     assert env["IQS_DASHBOARD__VISION_URL"] == "http://vision:8001"  # base value kept
+    # `make up-loop` and `make demo` run `up --wait`: some Compose versions refuse to wait on
+    # a container whose healthcheck is disabled ("has no healthcheck configured").
+    disabled = [n for n, svc in services.items() if svc.get("healthcheck", {}).get("disable")]
+    assert disabled == []
+    for worker in ("vision-worker", "diagnosis-worker"):
+        hc = services[worker]["healthcheck"]
+        beat = services[worker]["environment"]["IQS_WORKER_HEARTBEAT_FILE"]
+        assert beat in " ".join(hc["test"])
+
+
+def test_workers_have_a_heartbeat_healthcheck() -> None:
+    from iqs_common.outbox_worker import HEARTBEAT_ENV, HEARTBEAT_EVERY_S
+
+    services = yaml.safe_load(LOOP.read_text())["services"]
+    for worker in ("vision-worker", "diagnosis-worker"):
+        svc = services[worker]
+        beat = svc["environment"][HEARTBEAT_ENV]
+        test = " ".join(svc["healthcheck"]["test"])
+        assert "disable" not in svc["healthcheck"]
+        assert f"getmtime('{beat}')" in test
+        # the stale limit (120 s) leaves room for many missed touches
+        assert "> 120" in test and HEARTBEAT_EVERY_S * 10 <= 120
 
 
 def test_check_names_make_loop_data_when_library_missing(tmp_path: Path) -> None:
