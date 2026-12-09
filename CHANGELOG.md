@@ -3,6 +3,20 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
 
+## [Unreleased] — fresh-clone setup, part C
+
+### Added
+- `make demo-model CATEGORY=<mvtec category> ARCHIVE=<hand-downloaded archive> APPROVE=yes`
+  (`scripts/demo_model.py`): shows the dataset and backbone licences and refuses without
+  approval; uses images already present when they match the split manifest, otherwise checks
+  the archive's SHA-256 in place and extracts only that category (never into a linked folder);
+  verifies or downloads the allowlisted backbone weights; trains PatchCore on CPU (deploy
+  protocol) and sets the conformal threshold; never replaces a model without `FORCE=yes`;
+  writes `demo_model_timing.json`. `bottle`: 576 s on the dev laptop (AMD Ryzen 7 5700U),
+  image AUROC 1.00, threshold 1.467.
+- README: "A real model" section with the measured time; Troubleshooting and the quality-loop
+  section point to `make demo-model`.
+
 ## [Unreleased] — fresh-clone setup, part B
 
 ### Added

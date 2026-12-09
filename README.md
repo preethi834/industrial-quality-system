@@ -138,6 +138,38 @@ world already built (58 s to start the stack and wait until every container was 
 stream until the case was waiting); building the world on the first run adds about 20 s.
 `make demo-down` removes the demo stack and its volumes; it never touches the dev stack.
 
+### A real model: `make demo-model`
+
+Trains one real PatchCore detector on CPU for one MVTec AD category, so **Defect Inspection**
+works on real images. MVTec AD asks for a form before download, so fetch the archive by hand from
+the [MVTec AD download page](https://www.mvtec.com/company/research/datasets/mvtec-ad/downloads)
+(`mvtec_anomaly_detection.tar.xz`, about 4.9 GB). Nothing in this repository downloads it.
+
+```bash
+make demo-model CATEGORY=bottle ARCHIVE=/path/to/mvtec_anomaly_detection.tar.xz APPROVE=yes
+make up PROFILES=apps   # then http://localhost:8501 -> Defect Inspection, category bottle
+```
+
+- It shows the dataset licence (CC BY-NC-SA 4.0: non-commercial; never commit or re-host the
+  images) and the backbone licence (BSD-3-Clause), and does nothing without `APPROVE=yes`.
+- It checks the archive's SHA-256 and extracts only that category into `data/raw/mvtec_ad`. If
+  the images are already there and match the committed split manifest, they are used as they
+  are and `ARCHIVE` is not needed. It never extracts into a linked folder.
+- The backbone weights (`wide_resnet50_2`, 276 MB, allowlisted in `configs/assets.yaml`) are
+  checksum-verified if present, otherwise downloaded with the same approval.
+- It trains with the deploy protocol (fit split only), then sets the conformal threshold on the
+  unseen calibration split. The model goes to `models/patchcore/<category>/deploy/`, which is
+  git-ignored. An existing model is never replaced without `FORCE=yes`; `MODELS_DIR=` writes
+  elsewhere.
+
+Measured for `bottle` (AMD Ryzen 7 5700U, 16 logical CPUs, torch using 8 threads, WSL2 VM with
+about 10 GB RAM, no stack running; images and weights already present): **576 s in total**:
+training 503 s (34 s feature extraction, 374 s coreset selection, 74 s test evaluation, the rest
+loading the backbone and saving the model), calibration 70 s, checksum checks 3 s.
+Peak memory 2.2 GB. Result: image AUROC 1.00 and pixel AUROC 0.987 on the 83 test images,
+conformal threshold 1.467 (α = 0.05, 42 calibration images). Each run writes
+`demo_model_timing.json` next to the model. Larger categories take longer.
+
 ### Development
 
 ```bash
@@ -153,7 +185,7 @@ make down                             # stop containers, keep volumes
 ### Quality loop in the dashboard
 
 Needs `make build`, MVTec AD under `data/raw/mvtec_ad` (a read-only link is enough) and the
-step-1 `metal_nut` deploy model in `models/`. Data: real images, simulated process data,
+step-1 `metal_nut` deploy model in `models/` (`make demo-model CATEGORY=metal_nut` trains one). Data: real images, simulated process data,
 synthetic image-to-part linkage.
 
 ```bash
@@ -206,8 +238,8 @@ an older `make up-loop`: remove it with `sudo rm -r data/quality_loop`.
 
 **Defect Inspection says "No detector models installed"**: the vision service found no model in
 `models/` (a fresh clone has none). For a quick look, run `make demo`, which serves a tiny
-synthetic model on its own stack. Real models are trained with `scripts/train_detector.py`
-on MVTec AD (see [data/README.md](data/README.md)).
+synthetic model on its own stack. For a real model, run `make demo-model` (see
+[A real model](#a-real-model-make-demo-model)).
 
 **Quality Loop page says "API not reachable"**: the stack was started with
 `make up PROFILES=apps`, which has no quality-loop configuration. Use `make up-loop`.
