@@ -10,7 +10,8 @@ versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
   project `iqs-synth` (own volumes; `models/`, `data/` and the dev databases untouched). Builds
   synthetic stripe images, a tiny random-init PatchCore, the case library and a simulated
   tool-wear run in `.synthetic-demo/` (git-ignored), applies the migrations and streams until a
-  case awaits confirmation (never confirms). 79 s on the dev laptop after `make build`.
+  case awaits confirmation (never confirms). 78 s on the dev laptop after `make build` with
+  the world already built (about 20 s more on the first run).
   `make demo-down` removes the demo stack and its volumes.
 - `.github/workflows/fresh-clone.yml`: `make setup` → `make env` → `make build` → `make demo` →
   smoke → one case awaits confirmation → clean `git status`; on pull requests and on demand.
@@ -18,6 +19,11 @@ versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
   shared by `make loop-demo` and `make demo`; the e2e fixture uses the shared case-library
   builder.
 - `scripts/smoke_test.sh` inspects a `make demo` sample image when no MVTec image is present.
+- Worker healthchecks (`docker-compose.loop.yml`): `run_worker` touches a heartbeat file
+  (`IQS_WORKER_HEARTBEAT_FILE`, at most every 5 s); vision-worker and diagnosis-worker are
+  unhealthy when it is missing or older than 120 s. Fixes `up --wait` (`make up-loop`,
+  `make demo`) on Compose versions that refuse to wait on a container with a disabled
+  healthcheck ("has no healthcheck configured", GitHub runner; v5.7.0 locally accepted it).
 - README: fresh-clone Quickstart (`make env` → `make build` → `make demo`); Troubleshooting for
   the demo/dev port clash and for "No detector models installed".
 

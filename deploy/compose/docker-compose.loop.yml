@@ -45,6 +45,21 @@ x-diagnosis-loop-env: &diagnosis-loop-env
   IQS_NEO4J__USER: ${IQS_NEO4J__USER:?set IQS_NEO4J__USER in .env}
   IQS_NEO4J__PASSWORD: ${IQS_NEO4J__PASSWORD:?set IQS_NEO4J__PASSWORD in .env}
 
+# Workers have no HTTP port. Their outbox loop touches a heartbeat file (iqs_common.outbox_worker,
+# at most every 5 s); the check fails when it is missing or older than 120 s, i.e. the loop is
+# stuck. This also gives `docker compose up --wait` a health state: some Compose versions
+# refuse to wait on a container whose healthcheck is disabled ("has no healthcheck configured").
+x-worker-healthcheck: &worker-healthcheck
+  test:
+    - CMD
+    - python
+    - -c
+    - "import os,sys,time; sys.exit(time.time() - os.path.getmtime('/tmp/iqs-worker-heartbeat') > 120)"
+  interval: 10s
+  timeout: 5s
+  retries: 3
+  start_period: 60s
+
 x-diagnosis-loop-volumes: &diagnosis-loop-volumes
   - ${IQS_LOOP_DIR:-./data/interim/quality_loop}/runs:/app/runs:ro
   - ${IQS_LOOP_DIR:-./data/interim/quality_loop}/library:/app/library:ro
@@ -77,9 +92,9 @@ services:
     command: ["python", "-m", "iqs_vision.discovery.worker"]
     environment:
       <<: [*db-env, *vision-loop-env]
-    # No HTTP port: the image's /health check does not apply to a worker.
-    healthcheck:
-      disable: true
+      IQS_WORKER_HEARTBEAT_FILE: /tmp/iqs-worker-heartbeat
+    # No HTTP port: the image's /health check does not apply; the heartbeat check does.
+    healthcheck: *worker-healthcheck
     depends_on:
       vision:
         condition: service_healthy
@@ -92,9 +107,9 @@ services:
     command: ["python", "-m", "iqs_diagnosis.worker"]
     environment:
       <<: [*db-env, *diagnosis-loop-env]
+      IQS_WORKER_HEARTBEAT_FILE: /tmp/iqs-worker-heartbeat
     volumes: *diagnosis-loop-volumes
-    healthcheck:
-      disable: true
+    healthcheck: *worker-healthcheck
     depends_on:
       # The API creates the checkpointer tables first; two processes racing on
       # CREATE TABLE IF NOT EXISTS can fail.

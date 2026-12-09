@@ -132,9 +132,10 @@ Then open http://localhost:8501:
 
 Everything in this demo is **synthetic**: stripe images with drawn defects, a tiny PatchCore with
 a random-init backbone, simulated process data and synthetic image-to-part linkage. It shows how
-the system works end to end, not how well it detects real defects. `make demo` took 79 s on the
-machine under [Requirements](#requirements) once the images were built (20 s to build the
-synthetic world, 39 s to start the stack, 20 s to stream until the case was waiting).
+the system works end to end, not how well it detects real defects. On the machine under
+[Requirements](#requirements), once the images were built, `make demo` took 78 s with the synthetic
+world already built (58 s to start the stack and wait until every container was healthy, 20 s to
+stream until the case was waiting); building the world on the first run adds about 20 s.
 `make demo-down` removes the demo stack and its volumes; it never touches the dev stack.
 
 ### Development

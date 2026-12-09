@@ -39,6 +39,10 @@ jobs:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
           cache-dependency-glob: uv.lock
+      - name: Tool versions (Compose behaviour differs between versions)
+        run: |
+          docker version --format 'engine {{.Server.Version}}'
+          docker compose version
       - name: make setup
         run: make setup
       - name: make env (random secrets, never printed or uploaded)

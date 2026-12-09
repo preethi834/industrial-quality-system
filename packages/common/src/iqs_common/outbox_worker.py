@@ -16,10 +16,13 @@ Two stores implement the same contract:
 
 from __future__ import annotations
 
+import os
 import threading
+import time
 from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Protocol
 from uuid import UUID
 
@@ -213,6 +216,16 @@ class SqlOutbox:
         return result
 
 
+HEARTBEAT_EVERY_S = 5.0
+HEARTBEAT_ENV = "IQS_WORKER_HEARTBEAT_FILE"
+
+
+def heartbeat_from_env() -> Path | None:
+    """The heartbeat file the compose file sets for a worker (``None`` outside compose)."""
+    value = os.environ.get(HEARTBEAT_ENV)
+    return Path(value) if value else None
+
+
 def run_worker(
     store: OutboxStore,
     types: Collection[EventType],
@@ -221,12 +234,22 @@ def run_worker(
     poll_s: float = 1.0,
     stop: threading.Event | None = None,
     max_batches: int | None = None,
+    heartbeat: Path | None = None,
 ) -> int:
-    """Poll until ``stop`` is set (or ``max_batches`` batches ran); returns events handled."""
+    """Poll until ``stop`` is set (or ``max_batches`` batches ran); returns events handled.
+
+    With ``heartbeat``, the loop touches that file before each batch (at most every
+    ``HEARTBEAT_EVERY_S``): the compose healthcheck reads its age, so a worker whose loop is
+    stuck (e.g. on the database) turns unhealthy, and ``docker compose up --wait`` has a
+    health state to wait for."""
     stop = stop or threading.Event()
     handled = 0
     batches = 0
+    last_beat = float("-inf")
     while not stop.is_set():
+        if heartbeat is not None and time.monotonic() - last_beat >= HEARTBEAT_EVERY_S:
+            heartbeat.touch()
+            last_beat = time.monotonic()
         result = store.process_pending(types, handler)
         handled += result.total
         batches += 1
