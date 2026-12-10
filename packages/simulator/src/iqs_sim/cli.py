@@ -52,6 +52,12 @@ def _parser(default_taxonomy: Path | None) -> argparse.ArgumentParser:
     fam.add_argument(
         "--fault", action="append", choices=[f.value for f in FaultType], help="limit fault types"
     )
+    fam.add_argument(
+        "--magnitudes",
+        choices=["standard", "near_limit"],
+        default="standard",
+        help="near_limit: magnitudes between the validity floor and the standard range",
+    )
 
     rf = sub.add_parser("run-family", help="run every scenario YAML of a family directory")
     rf.add_argument("--family-dir", type=Path, required=True, help="output of `family`")
@@ -115,6 +121,7 @@ def main(argv: Sequence[str] | None = None, *, default_taxonomy: Path | None = N
         start=start,
         duration_hours=args.duration_hours,
         fault_types=types,
+        near_limit=args.magnitudes == "near_limit",
     )
     manifest = write_family(scenarios, args.out)
     print(f"{manifest['n_scenarios']} scenarios, family_sha256={manifest['family_sha256']}")

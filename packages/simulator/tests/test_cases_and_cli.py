@@ -18,7 +18,7 @@ from iqs_sim.export import CASES_DIR, GROUND_TRUTH_DIR, OBSERVED_DIR, write_run
 from iqs_sim.faults import FaultType
 from iqs_sim.line import SimulationResult
 from iqs_sim.pipeline import CASE_LABELS_FILE, run_scenario
-from iqs_sim.scenarios import Scenario, scenario_to_yaml
+from iqs_sim.scenarios import Scenario, generate_family, scenario_to_yaml
 
 from .conftest import SCENARIO_DIR, TAXONOMY_PATH
 
@@ -149,3 +149,24 @@ def test_cli_requires_taxonomy_without_default(tmp_path: Path) -> None:
     )
     with pytest.raises(SystemExit):
         main(["run", "--scenario", str(sc), "--out", str(tmp_path / "o")])
+
+
+def test_cli_family_near_limit_matches_generate_family(tmp_path: Path) -> None:
+    """``--magnitudes near_limit`` writes the same scenarios as the corpus builder's call."""
+    fam = tmp_path / "fam"
+    args = ["family", "--name", "t", "--seed", "3", "--n-per-fault", "2", "--out", str(fam)]
+    assert main([*args, "--magnitudes", "near_limit"]) == 0
+    expected = generate_family(
+        family="t",
+        seed=3,
+        n_per_fault=2,
+        start=datetime(2026, 1, 5, 6, tzinfo=UTC),
+        duration_hours=72.0,
+        near_limit=True,
+    )
+    for sc in expected:
+        assert (fam / f"{sc.name}.yaml").read_text(encoding="utf-8") == scenario_to_yaml(sc)
+    standard = tmp_path / "std"
+    assert main([*args[:-1], str(standard)]) == 0
+    name = f"{expected[0].name}.yaml"
+    assert (standard / name).read_text(encoding="utf-8") != (fam / name).read_text(encoding="utf-8")
