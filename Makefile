@@ -8,7 +8,7 @@ PROFILES ?= core
 .DEFAULT_GOAL := help
 .PHONY: help setup env build config up down ps logs logs-once psql cypher smoke \
         db-migrate db-downgrade db-current db-history db-revision \
-        lint typecheck test test-integration test-e2e loop-data up-loop loop-demo demo demo-down down-e2e pre-commit check
+        lint typecheck test test-integration test-e2e loop-data up-loop loop-demo demo demo-down demo-model down-e2e pre-commit check
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-18s %s\n", $$1, $$2}'
@@ -45,6 +45,12 @@ demo: ## Zero-download SYNTHETIC demo on its own stack iqs-synth (make down firs
 
 demo-down: ## Remove the synthetic demo stack iqs-synth and its volumes (dev stack untouched)
 	COMPOSE_PROFILES='*' $(LOOP_COMPOSE) -p iqs-synth down -v --remove-orphans
+
+demo-model: ## Train one real detector on CPU: make demo-model CATEGORY=bottle ARCHIVE=<mvtec .tar.xz> APPROVE=yes
+	@test -n "$(CATEGORY)" || { echo 'usage: make demo-model CATEGORY=bottle ARCHIVE=<path> APPROVE=yes [FORCE=yes]'; exit 1; }
+	uv run --frozen python scripts/demo_model.py --category "$(CATEGORY)" \
+		$(if $(ARCHIVE),--archive "$(ARCHIVE)") $(if $(filter yes,$(APPROVE)),--approve) \
+		$(if $(filter yes,$(FORCE)),--force) $(if $(MODELS_DIR),--models-dir "$(MODELS_DIR)")
 
 down: ## Stop and remove all containers (volumes are kept)
 	COMPOSE_PROFILES='*' $(LOOP_COMPOSE) down --remove-orphans

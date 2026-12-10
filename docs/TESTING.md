@@ -31,6 +31,7 @@ Coverage: `uv run pytest --cov` measures the `iqs_*` packages with branch covera
 | ML evaluation (full) | `scripts/evaluate_*` + MLflow | — | planned (manual, before releases) |
 | End-to-end (step 7 quality loop) | `make build`, `make test-e2e` (own compose project `iqs-e2e`) | `tests/e2e/test_quality_loop.py` | manual (needs Docker; not in CI yet) |
 | `make env` | pytest | `tests/test_make_env.py` | every push |
+| Real-model setup (`make demo-model`), refusal paths, no dataset needed | pytest | `tests/test_demo_model.py` | every push |
 | Synthetic demo (`make demo`) | pytest | `tests/test_synthetic_demo.py` | every push |
 | Fresh clone (`make env` → `make build` → `make demo` → smoke) | GitHub Actions | `.github/workflows/fresh-clone.yml` | pull requests to `main`, manual |
 | Dev loop stack setup | pytest (+ `docker compose config`, skipped without the Docker CLI) | `tests/test_loop_dev_setup.py`, `packages/diagnosis/tests/test_api_cases.py::test_missing_library_names_make_loop_data` | every push |
