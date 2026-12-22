@@ -10,14 +10,16 @@ only resolve local paths through this module and fail with AssetMissingError.
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Sequence
-from pathlib import Path
+import re
+from collections.abc import Callable, Sequence
+from pathlib import Path, PurePosixPath
 from typing import Annotated
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+GitBlob = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{40}$")]
 _CHUNK = 1 << 20
 
 
@@ -63,12 +65,76 @@ class ModelAsset(_Asset):
         return f"https://huggingface.co/{self.repo}/resolve/{self.revision}/{self.filename}"
 
 
+class CloudFile(BaseModel):
+    """One file of a cloud asset, pinned by SHA-256 or by its git blob id."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    path: str
+    size_bytes: int = Field(gt=0)
+    sha256: Sha256 | None = None
+    git_blob: GitBlob | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> CloudFile:
+        if (self.sha256 is None) == (self.git_blob is None):
+            raise ValueError(f"{self.path}: give exactly one of sha256 / git_blob")
+        p = PurePosixPath(self.path)
+        if p.is_absolute() or ".." in p.parts:
+            raise ValueError(f"{self.path}: must be a relative path inside the target")
+        return self
+
+    def verify(self, path: Path) -> None:
+        """Raise ChecksumMismatchError unless size and checksum are the pinned ones."""
+        size = path.stat().st_size
+        if size != self.size_bytes:
+            raise ChecksumMismatchError(f"{path}: size {size} != expected {self.size_bytes}")
+        if self.sha256 is not None:
+            verify_file(path, self.sha256)
+        elif (actual := git_blob_id(path)) != self.git_blob:
+            raise ChecksumMismatchError(f"{path}: git blob {actual} != expected {self.git_blob}")
+
+
+class CloudAsset(BaseModel):
+    """A download approved for Kaggle sessions only (scripts/kaggle_session.py fetch)."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    title: str
+    base_url: str
+    revision: str
+    licence: str
+    target: Path
+    approved: str
+    extract: bool = False  # unpack the archives in `files` into the target
+    files: tuple[CloudFile, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _pinned(self) -> CloudAsset:
+        if self.is_huggingface and re.fullmatch(r"[0-9a-f]{40}", self.revision) is None:
+            raise ValueError(f"{self.base_url}: revision must be a full commit hash")
+        return self
+
+    @property
+    def is_huggingface(self) -> bool:
+        return self.base_url.startswith("https://huggingface.co/")
+
+    @property
+    def size_bytes(self) -> int:
+        return sum(f.size_bytes for f in self.files)
+
+    def url(self, file: CloudFile) -> str:
+        middle = f"/resolve/{self.revision}" if self.is_huggingface else ""
+        return f"{self.base_url}{middle}/{file.path}"
+
+
 class AssetsConfig(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     version: int
     datasets: dict[str, DatasetAsset] = {}
     models: dict[str, ModelAsset] = {}
+    cloud: dict[str, CloudAsset] = {}
 
     def model(self, name: str) -> ModelAsset:
         try:
@@ -82,6 +148,12 @@ class AssetsConfig(BaseModel):
         except KeyError:
             raise AssetError(f"dataset {name!r} is not in the asset allowlist") from None
 
+    def cloud_asset(self, name: str) -> CloudAsset:
+        try:
+            return self.cloud[name]
+        except KeyError:
+            raise AssetError(f"cloud asset {name!r} is not in the asset allowlist") from None
+
 
 def load_assets(path: Path) -> AssetsConfig:
     with path.open(encoding="utf-8") as fh:
@@ -90,6 +162,15 @@ def load_assets(path: Path) -> AssetsConfig:
 
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        while chunk := fh.read(_CHUNK):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def git_blob_id(path: Path) -> str:
+    """The id git gives this content; Hugging Face lists it for files outside LFS."""
+    digest = hashlib.sha1(f"blob {path.stat().st_size}\0".encode(), usedforsecurity=False)
     with path.open("rb") as fh:
         while chunk := fh.read(_CHUNK):
             digest.update(chunk)
@@ -132,19 +213,28 @@ def resolve_model_file(assets: AssetsConfig, name: str, root: Path) -> Path:
 
 def download_verified(url: str, dest: Path, expected_sha256: str, *, timeout_s: float = 60) -> None:
     """Stream url to dest via a .partial file; keep it only if the SHA-256 matches."""
+    _download(url, dest, lambda p: verify_file(p, expected_sha256), timeout_s)
+
+
+def download_cloud_file(url: str, dest: Path, file: CloudFile, *, timeout_s: float = 60) -> None:
+    """As download_verified, for a file pinned in the `cloud` section."""
+    _download(url, dest, file.verify, timeout_s)
+
+
+def _download(url: str, dest: Path, verify: Callable[[Path], None], timeout_s: float) -> None:
     import urllib.request
 
     dest.parent.mkdir(parents=True, exist_ok=True)
     partial = dest.with_name(dest.name + ".partial")
-    digest = hashlib.sha256()
     req = urllib.request.Request(url, headers={"User-Agent": "iqs-fetch/1"})  # noqa: S310
     with urllib.request.urlopen(req, timeout=timeout_s) as resp, partial.open("wb") as out:  # noqa: S310
         while chunk := resp.read(_CHUNK):
-            digest.update(chunk)
             out.write(chunk)
-    if digest.hexdigest() != expected_sha256:
+    try:
+        verify(partial)
+    except ChecksumMismatchError as exc:
         partial.unlink()
-        raise ChecksumMismatchError(f"{url}: sha256 {digest.hexdigest()} != {expected_sha256}")
+        raise ChecksumMismatchError(f"{url}: {exc}") from None
     partial.replace(dest)
 
 

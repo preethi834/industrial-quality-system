@@ -17,8 +17,22 @@ checksums is `configs/assets.yaml`; this file records who approved what and why.
 | 2026-11-21 | MVTec AD 2 `fruit_jelly.tar.gz` (as above; SHA-256 `6ae4f379…8a2c` measured by us) | 1.29 GB | CC BY-NC-SA 4.0 | as above | owner (chat, step 2 A2, G2, N3) |
 | 2026-11-21 | `scipy` as a direct dependency of `iqs-vision` (already locked via scikit-learn; `uv.lock` diff metadata-only, 2 lines, 240 packages before and after) | 0 B new | BSD-3-Clause | Beta / binomial distributions for the conformal bounds | owner (chat, step 2 A3) |
 
-Not approved yet (step 1g, cloud only, you start it): EfficientAD on Colab/Kaggle — needs
-MVTec AD on your Drive, Imagenette2 (`imagenette2.tgz`, ≈ 1.5 GB, to verify) and anomalib's
-`efficientad_pretrained_weights.zip`.
+### Kaggle sessions only
+
+Approved 2026-12-22 by the owner (chat, plan for the cloud GPU work). Nothing here is
+downloaded to the development machine: `scripts/kaggle_session.py fetch` refuses outside Kaggle.
+Per-file sizes and checksums are in the `cloud` section of `configs/assets.yaml`. SHA-256 for
+weights and archives; Hugging Face publishes none for small text files (configs, tokenizer),
+which are pinned by their git blob id at the revision.
+
+| Item | Revision | Size | SHA-256 of the weights / archive | Licence | Purpose |
+| --- | --- | --- | --- | --- | --- |
+| EfficientAD teacher, anomalib `efficientad_pretrained_weights.zip` | release tag `efficientad_pretrained_weights` | 39,960,466 B | `c09aeaa2…684a` | Apache-2.0 (anomalib repository) | EfficientAD training (#15) |
+| ImageNette2 `imagenette2.tgz` (fast.ai) | none upstream; pinned by checksum | 1,557,161,267 B | `6cbfac23…4efd` | ImageNet terms (non-commercial research) | EfficientAD penalty loss (#15) |
+| `stable-diffusion-v1-5/stable-diffusion-inpainting`, fp16 files without the safety checker | `8a4288a7` | 2,134,223,289 B | UNet `24b788b4…2af9`, text encoder `77795e20…ef4e`, VAE `4fbcf0eb…dd7c` | CreativeML OpenRAIL-M | Counterfactual images (8g) |
+| `Qwen/Qwen2.5-1.5B-Instruct` | `989aa798` | 3,098,967,011 B | `dd924a11…d3ee` | Apache-2.0 | Base model for the diagnosis adapter (8f) |
+
+Also approved: the 8g run bundle may hold generated pixels inside the defect mask. Bundles stay
+git-ignored and are never committed or published (MVTec AD, CC BY-NC-SA 4.0).
 
 Not approved (declined 2026-11-21): NHTSA complaints flat files (`FLAT_CMPL.zip`, 377 MB) — not needed for labelling.

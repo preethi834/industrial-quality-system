@@ -3,6 +3,21 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
 
+## [Unreleased] — cloud GPU work on Kaggle
+
+### Added
+- `scripts/kaggle_session.py`: finds the private MVTec AD input (archive or unpacked), fetches the
+  four approved downloads on Kaggle only (size + checksum verified) and checks that a notebook's
+  output holds nothing but run bundles.
+- `cloud` section in `configs/assets.yaml`; approvals recorded in `docs/APPROVALS.md`.
+- Run bundles, format 2 (`iqs_common.run_bundle`): kinds `inpaint` and `lora` with an allowlist of
+  members and checks of the commit and the committed input files. EfficientAD bundles (format 1)
+  import as before.
+- `finetune/README.md`: rules and one-time setup for the Kaggle notebooks.
+
+### Changed
+- `*.zip` and `release/bundles/` are git-ignored, so a run bundle cannot be committed.
+
 ## [Unreleased] — fresh-clone setup, part C
 
 ### Added

@@ -76,6 +76,115 @@ datasets:
     target: data/raw/ai4i
     approved: "2026-11-21"
 
+# Downloads approved for Kaggle sessions only: scripts/kaggle_session.py fetch refuses to
+# act outside Kaggle. Every file is checked by size and by SHA-256, or, for the small
+# text files that Hugging Face publishes no SHA-256 for, by the git blob id at the pinned
+# revision. `revision` is the immutable commit (Hugging Face) or a note on what pins it.
+cloud:
+  efficientad_teacher:
+    title: EfficientAD pre-trained teacher (anomalib release efficientad_pretrained_weights)
+    base_url: https://github.com/open-edge-platform/anomalib/releases/download/efficientad_pretrained_weights
+    revision: release tag efficientad_pretrained_weights, pinned by SHA-256
+    licence: Apache-2.0 (licence of the anomalib repository that publishes the release)
+    target: models/weights/efficientad_teacher
+    approved: "2026-12-22"
+    extract: true
+    files:
+      - path: efficientad_pretrained_weights.zip
+        size_bytes: 39960466
+        sha256: c09aeaa2b33f244b3261a5efdaeae8f8284a949470a4c5a526c61275fe62684a # pragma: allowlist secret (checksum)
+  imagenette2:
+    title: ImageNette2 (penalty-loss images for EfficientAD training)
+    base_url: https://s3.amazonaws.com/fast-ai-imageclas
+    revision: no upstream version, pinned by SHA-256 (checksum from anomalib 2.7.0)
+    licence: ImageNet terms (non-commercial research; never re-host)
+    target: data/raw/imagenette
+    approved: "2026-12-22"
+    extract: true
+    files:
+      - path: imagenette2.tgz
+        size_bytes: 1557161267
+        sha256: 6cbfac238434d89fe99e651496f0812ebc7a10fa62bd42d6874042bf01de4efd # pragma: allowlist secret (checksum)
+  sd15_inpainting:
+    title: Stable Diffusion v1.5 inpainting, fp16 files (safety checker not fetched)
+    base_url: https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting
+    revision: 8a4288a76071f7280aedbdb3253bdb9e9d5d84bb # pragma: allowlist secret (commit)
+    licence: CreativeML OpenRAIL-M (use restrictions apply)
+    target: models/weights/sd15_inpainting
+    approved: "2026-12-22"
+    files:
+      - path: feature_extractor/preprocessor_config.json
+        size_bytes: 342
+        git_blob: 5294955ff7801083f720b34b55d0f1f51313c5c5 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: model_index.json
+        size_bytes: 548
+        git_blob: 1dda6689b6bed16a8b69f3df22fdc06983de68da # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: scheduler/scheduler_config.json
+        size_bytes: 313
+        git_blob: 3a6a9a51b8ea8eb2b0c55e2811e608f2eca3ffd2 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: text_encoder/config.json
+        size_bytes: 617
+        git_blob: 4d3e873ab5086ad989f407abd50fdce66db8d657 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: text_encoder/model.fp16.safetensors
+        size_bytes: 246144864
+        sha256: 77795e2023adcf39bc29a884661950380bd093cf0750a966d473d1718dc9ef4e # pragma: allowlist secret (checksum)
+      - path: tokenizer/merges.txt
+        size_bytes: 524619
+        git_blob: 76e821f1b6f0a9709293c3b6b51ed90980b3166b # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: tokenizer/special_tokens_map.json
+        size_bytes: 472
+        git_blob: 2c2130b544c0c5a72d5d00da071ba130a9800fb2 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: tokenizer/tokenizer_config.json
+        size_bytes: 806
+        git_blob: 5ba7bf706515bc60487ad0e1816b4929b82542d6 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: tokenizer/vocab.json
+        size_bytes: 1059962
+        git_blob: 469be27c5c010538f845f518c4f5e8574c78f7c8 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: unet/config.json
+        size_bytes: 748
+        git_blob: 432f2ef043de459ffb66e7e49d22131fc596a5d5 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: unet/diffusion_pytorch_model.fp16.safetensors
+        size_bytes: 1719154104
+        sha256: 24b788b4a777748377cc20364eea4ae113c8c42f4468c16bc8c02fdae5492af9 # pragma: allowlist secret (checksum)
+      - path: vae/config.json
+        size_bytes: 552
+        git_blob: 25c63fb3a9303446a3c9bae3a90afc818641984f # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: vae/diffusion_pytorch_model.fp16.safetensors
+        size_bytes: 167335342
+        sha256: 4fbcf0ebe55a0984f5a5e00d8c4521d52359af7229bb4d81890039d2aa16dd7c # pragma: allowlist secret (checksum)
+  qwen2_5_1_5b_instruct:
+    title: Qwen2.5-1.5B-Instruct (base model for the diagnosis adapter)
+    base_url: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct
+    revision: 989aa7980e4cf806f80c7fef2b1adb7bc71aa306 # pragma: allowlist secret (commit)
+    licence: Apache-2.0
+    target: models/weights/qwen2_5_1_5b_instruct
+    approved: "2026-12-22"
+    files:
+      - path: LICENSE
+        size_bytes: 11343
+        git_blob: 6634c8cc3133b3848ec74b9f275acaaa1ea618ab # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: config.json
+        size_bytes: 660
+        git_blob: f81ead14ab072d65a07817f83a3ee0e5a1890d10 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: generation_config.json
+        size_bytes: 242
+        git_blob: dfc11073787daf1b0f9c0f1499487ab5f4c93738 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: merges.txt
+        size_bytes: 1671839
+        git_blob: 20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: model.safetensors
+        size_bytes: 3087467144
+        sha256: dd924a11b4c220f385b51ffa522daea7c9f3d850e31b162bb5661df483c6d3ee # pragma: allowlist secret (checksum)
+      - path: tokenizer.json
+        size_bytes: 7031645
+        git_blob: 443909a61d429dff23010e5bddd28ff530edda00 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: tokenizer_config.json
+        size_bytes: 7305
+        git_blob: 07bfe0640cb5a0037f9322287fbfc682806cf672 # pragma: allowlist secret (git blob id at the pinned revision)
+      - path: vocab.json
+        size_bytes: 2776833
+        git_blob: 4783fe10ac3adce15ac8f358ef5462739852c569 # pragma: allowlist secret (git blob id at the pinned revision)
+
 models:
   wide_resnet50_2.tv_in1k:
     title: Wide ResNet-50-2, torchvision ImageNet-1k V1 weights (PatchCore backbone, as in the paper)
