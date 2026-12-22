@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from iqs_common.settings import CommonSettings
 
@@ -25,6 +25,11 @@ class DiagnosisSection(BaseModel):
     # APS sets are shown; the LAC-empty flag marks "uncertain / possible new problem"
     # (user decision 2026-11-20, see docs/notes/step-4.md).
     cause_set_variant: Literal["lac", "aps", "lac_pac", "aps_pac"] = "aps"
+    # Step 8a smart questions: fitted network (with tau) and the question set. "none" (or
+    # an empty value) turns the feature off; a configured path that does not exist is an
+    # error at start-up.
+    bayes_network_path: Path | None = Path("configs/diagnosis/bayes/bn_dx_corpus_v2.json")
+    questions_path: Path = Path("configs/diagnosis/questions.yaml")
     # memory: cases, checkpoints and tickets live in the process (demo, tests).
     # postgres: diagnosis.* tables, LangGraph Postgres checkpointer, qms.* tickets.
     store: Literal["memory", "postgres"] = "memory"
@@ -35,6 +40,11 @@ class DiagnosisSection(BaseModel):
     # "none" reports the graph write as disabled (never faked).
     feedback: bool = True
     graph_writes: Literal["none", "neo4j"] = "none"
+
+    @field_validator("bayes_network_path", mode="before")
+    @classmethod
+    def _none_turns_off(cls, v: object) -> object:
+        return None if isinstance(v, str) and v.strip().lower() in ("", "none") else v
 
 
 class DiagnosisSettings(CommonSettings):

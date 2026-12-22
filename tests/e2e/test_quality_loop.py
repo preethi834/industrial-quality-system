@@ -13,6 +13,8 @@ Per repeat (own category, own run, own detector), as blueprint gate 1 / notes §
  5.   poll ``GET /v1/cases?source=vision`` -> exactly one case, awaiting confirmation;
       30 more parts stream in meanwhile -> the cluster grows, no second alert;
  6.   ``/cause-set`` is a conformal set with ``guarantee_applies: false``;
+      step 8a: ``/next-question`` has a session; one answer is recorded through
+      ``POST /answers`` (Postgres checkpoint) and the case stays awaiting confirmation;
  7.   the same ``new_defect_cluster`` event is set back to ``pending`` -> still one case;
  8.   ``POST /confirm`` with the true cause (oracle engineer: the harness reads ground truth);
  9.   Neo4j edge, count n -> n+1, candidate-pool row, calibration file unchanged, cluster
@@ -148,6 +150,19 @@ def _one_repeat(stack: Stack, run: WorldRun, engine: Any, neo: Any) -> dict[str,
     assert stack.diagnosis.get(f"/v1/cases/{case_id}/hypotheses").status_code == 200
     assert stack.diagnosis.get(f"/v1/cases/{case_id}/report-8d").status_code == 200
 
+    # 6b. smart questions (step 8a): one answer through the API, case still paused
+    caps = stack.diagnosis.get("/v1/capabilities").json()["features"]
+    assert caps["smart_questions"] is True
+    nq = stack.diagnosis.get(f"/v1/cases/{case_id}/next-question").json()
+    assert nq["status"] == "asking" and nq["n_asked"] == 0, nq
+    assert (nq["novelty_warning"] is not None) == nq["novel"]
+    q_code = nq["next_question"]["code"]
+    r = stack.diagnosis.post(f"/v1/cases/{case_id}/answers", json={"code": q_code, "answer": False})
+    assert r.status_code == 200, r.text
+    after = stack.diagnosis.get(f"/v1/cases/{case_id}/next-question").json()
+    assert after["answers"] == [{"code": q_code, "answer": False}]
+    assert _vision_cases(stack, cluster_id)[0]["phase"] == "awaiting_confirmation"
+
     # 7. redelivery of the same event inside the stack -> still one case, agent not re-run
     event_id = alert["alert_event_id"]
     with engine.begin() as c:
@@ -271,6 +286,8 @@ def _one_repeat(stack: Stack, run: WorldRun, engine: Any, neo: Any) -> dict[str,
         "conformal_set": cs.get("set") or cs.get("causes"),
         "top3": cs.get("top3"),
         "novel": cs.get("novel"),
+        "smart_questions_first": q_code,
+        "smart_questions_status_after_one_answer": after["status"],
         "count_before_after": [before, before + 1],
         "awaiting_confirmation_to_cluster_named_s": round(t_named - t_waiting, 3),
         "known_fraction_after_naming": round(frac_known, 3),

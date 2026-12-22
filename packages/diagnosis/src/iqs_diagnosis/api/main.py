@@ -26,7 +26,7 @@ FEATURES: dict[str, bool] = {
     "retrieval": False,  # step 3: hybrid RAG
     "graph": False,  # step 3: Neo4j knowledge graph
     "report_8d": False,  # step 3
-    "question_loop": False,  # step 4
+    "smart_questions": False,  # step 8a: Bayesian network + expected information gain
     "conformal_cause_set": False,  # step 4
     "hypothesis_tests": False,  # step 5
     "fmea_proposals": False,  # step 6
@@ -66,6 +66,7 @@ def create_app(
         features.update(cases=True, retrieval=True, report_8d=True)
         features["conformal_cause_set"] = case_service.agent.has_conformal
         features["hypothesis_tests"] = case_service.agent.has_scientist
+        features["smart_questions"] = case_service.agent.smart_questions is not None
         routers.append(build_cases_router(case_service))
         if case_service.feedback is not None:  # step 7
             features["feedback"] = True

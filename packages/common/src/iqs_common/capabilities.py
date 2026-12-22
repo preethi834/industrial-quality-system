@@ -43,7 +43,11 @@ WHEN_OFF: Final[dict[str, tuple[FeatureStatus, str]]] = {
     "retrieval": (_M, "no case library (IQS_DIAGNOSIS__LIBRARY_PATH)"),
     "report_8d": (_M, "no case library (IQS_DIAGNOSIS__LIBRARY_PATH)"),
     "graph": (_D, "graph writes off (IQS_DIAGNOSIS__GRAPH_WRITES=none)"),
-    "question_loop": (_N, "planned: step 8a"),
+    "smart_questions": (
+        _M,
+        "no case library or no Bayesian network "
+        "(IQS_DIAGNOSIS__LIBRARY_PATH, IQS_DIAGNOSIS__BAYES_NETWORK_PATH)",
+    ),
     "conformal_cause_set": (_M, "no calibration run (IQS_DIAGNOSIS__CALIBRATION_RUN_PATH)"),
     "hypothesis_tests": (_D, "scientist disabled in this configuration"),
     "fmea_proposals": (_N, "planned: step 8b"),
