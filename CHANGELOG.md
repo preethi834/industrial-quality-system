@@ -17,6 +17,11 @@ versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
 - EfficientAD on Kaggle (#15): notebook for GPU T4 x2, `scripts/run_efficientad_queue.py` (one
   category per GPU, time budget, finished / failed / not-run summary), the category order fixed
   in `configs/vision/efficientad_queue.yaml`, and a step-by-step README. Not run yet.
+- Counterfactual images (step 8g): `iqs_vision.explain.counterfactual` (repair masks, OpenCV
+  baseline, compositing, SSIM outside the mask), 60 frozen defects and settings, a Kaggle notebook
+  for diffusion inpainting whose bundle holds only generated pixels inside the mask, and
+  `scripts/evaluate_counterfactual.py` for the local PatchCore comparison. Not run yet; the API
+  capability stays off.
 
 ### Changed
 - `*.zip` and `release/bundles/` are git-ignored, so a run bundle cannot be committed.

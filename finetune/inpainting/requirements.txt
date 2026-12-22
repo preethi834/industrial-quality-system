@@ -1,0 +1,7 @@
+# Kaggle runtime for diffusion inpainting (step 8g). The runtime's CUDA torch is kept;
+# transformers, pydantic and pyyaml match uv.lock.
+diffusers==0.43.0
+transformers==5.23.0
+pydantic==2.14.3
+pyyaml==6.0.3
+safetensors==0.8.0

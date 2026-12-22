@@ -1,0 +1,427 @@
+{
+ "dataset": "mvtec_ad",
+ "per_category": 4,
+ "seed": 8007,
+ "items": [
+  {
+   "id": "bottle_broken_large_013",
+   "category": "bottle",
+   "defect_type": "broken_large",
+   "image": "bottle/test/broken_large/013.png",
+   "mask": "bottle/ground_truth/broken_large/013_mask.png"
+  },
+  {
+   "id": "bottle_broken_large_015",
+   "category": "bottle",
+   "defect_type": "broken_large",
+   "image": "bottle/test/broken_large/015.png",
+   "mask": "bottle/ground_truth/broken_large/015_mask.png"
+  },
+  {
+   "id": "bottle_broken_small_000",
+   "category": "bottle",
+   "defect_type": "broken_small",
+   "image": "bottle/test/broken_small/000.png",
+   "mask": "bottle/ground_truth/broken_small/000_mask.png"
+  },
+  {
+   "id": "bottle_contamination_018",
+   "category": "bottle",
+   "defect_type": "contamination",
+   "image": "bottle/test/contamination/018.png",
+   "mask": "bottle/ground_truth/contamination/018_mask.png"
+  },
+  {
+   "id": "cable_combined_005",
+   "category": "cable",
+   "defect_type": "combined",
+   "image": "cable/test/combined/005.png",
+   "mask": "cable/ground_truth/combined/005_mask.png"
+  },
+  {
+   "id": "cable_combined_009",
+   "category": "cable",
+   "defect_type": "combined",
+   "image": "cable/test/combined/009.png",
+   "mask": "cable/ground_truth/combined/009_mask.png"
+  },
+  {
+   "id": "cable_cut_inner_insulation_005",
+   "category": "cable",
+   "defect_type": "cut_inner_insulation",
+   "image": "cable/test/cut_inner_insulation/005.png",
+   "mask": "cable/ground_truth/cut_inner_insulation/005_mask.png"
+  },
+  {
+   "id": "cable_missing_cable_003",
+   "category": "cable",
+   "defect_type": "missing_cable",
+   "image": "cable/test/missing_cable/003.png",
+   "mask": "cable/ground_truth/missing_cable/003_mask.png"
+  },
+  {
+   "id": "capsule_faulty_imprint_004",
+   "category": "capsule",
+   "defect_type": "faulty_imprint",
+   "image": "capsule/test/faulty_imprint/004.png",
+   "mask": "capsule/ground_truth/faulty_imprint/004_mask.png"
+  },
+  {
+   "id": "capsule_poke_013",
+   "category": "capsule",
+   "defect_type": "poke",
+   "image": "capsule/test/poke/013.png",
+   "mask": "capsule/ground_truth/poke/013_mask.png"
+  },
+  {
+   "id": "capsule_poke_018",
+   "category": "capsule",
+   "defect_type": "poke",
+   "image": "capsule/test/poke/018.png",
+   "mask": "capsule/ground_truth/poke/018_mask.png"
+  },
+  {
+   "id": "capsule_poke_019",
+   "category": "capsule",
+   "defect_type": "poke",
+   "image": "capsule/test/poke/019.png",
+   "mask": "capsule/ground_truth/poke/019_mask.png"
+  },
+  {
+   "id": "carpet_color_007",
+   "category": "carpet",
+   "defect_type": "color",
+   "image": "carpet/test/color/007.png",
+   "mask": "carpet/ground_truth/color/007_mask.png"
+  },
+  {
+   "id": "carpet_cut_006",
+   "category": "carpet",
+   "defect_type": "cut",
+   "image": "carpet/test/cut/006.png",
+   "mask": "carpet/ground_truth/cut/006_mask.png"
+  },
+  {
+   "id": "carpet_hole_015",
+   "category": "carpet",
+   "defect_type": "hole",
+   "image": "carpet/test/hole/015.png",
+   "mask": "carpet/ground_truth/hole/015_mask.png"
+  },
+  {
+   "id": "carpet_metal_contamination_008",
+   "category": "carpet",
+   "defect_type": "metal_contamination",
+   "image": "carpet/test/metal_contamination/008.png",
+   "mask": "carpet/ground_truth/metal_contamination/008_mask.png"
+  },
+  {
+   "id": "grid_broken_002",
+   "category": "grid",
+   "defect_type": "broken",
+   "image": "grid/test/broken/002.png",
+   "mask": "grid/ground_truth/broken/002_mask.png"
+  },
+  {
+   "id": "grid_glue_000",
+   "category": "grid",
+   "defect_type": "glue",
+   "image": "grid/test/glue/000.png",
+   "mask": "grid/ground_truth/glue/000_mask.png"
+  },
+  {
+   "id": "grid_metal_contamination_008",
+   "category": "grid",
+   "defect_type": "metal_contamination",
+   "image": "grid/test/metal_contamination/008.png",
+   "mask": "grid/ground_truth/metal_contamination/008_mask.png"
+  },
+  {
+   "id": "grid_thread_000",
+   "category": "grid",
+   "defect_type": "thread",
+   "image": "grid/test/thread/000.png",
+   "mask": "grid/ground_truth/thread/000_mask.png"
+  },
+  {
+   "id": "hazelnut_crack_002",
+   "category": "hazelnut",
+   "defect_type": "crack",
+   "image": "hazelnut/test/crack/002.png",
+   "mask": "hazelnut/ground_truth/crack/002_mask.png"
+  },
+  {
+   "id": "hazelnut_hole_016",
+   "category": "hazelnut",
+   "defect_type": "hole",
+   "image": "hazelnut/test/hole/016.png",
+   "mask": "hazelnut/ground_truth/hole/016_mask.png"
+  },
+  {
+   "id": "hazelnut_print_000",
+   "category": "hazelnut",
+   "defect_type": "print",
+   "image": "hazelnut/test/print/000.png",
+   "mask": "hazelnut/ground_truth/print/000_mask.png"
+  },
+  {
+   "id": "hazelnut_print_011",
+   "category": "hazelnut",
+   "defect_type": "print",
+   "image": "hazelnut/test/print/011.png",
+   "mask": "hazelnut/ground_truth/print/011_mask.png"
+  },
+  {
+   "id": "leather_color_004",
+   "category": "leather",
+   "defect_type": "color",
+   "image": "leather/test/color/004.png",
+   "mask": "leather/ground_truth/color/004_mask.png"
+  },
+  {
+   "id": "leather_color_010",
+   "category": "leather",
+   "defect_type": "color",
+   "image": "leather/test/color/010.png",
+   "mask": "leather/ground_truth/color/010_mask.png"
+  },
+  {
+   "id": "leather_cut_006",
+   "category": "leather",
+   "defect_type": "cut",
+   "image": "leather/test/cut/006.png",
+   "mask": "leather/ground_truth/cut/006_mask.png"
+  },
+  {
+   "id": "leather_poke_007",
+   "category": "leather",
+   "defect_type": "poke",
+   "image": "leather/test/poke/007.png",
+   "mask": "leather/ground_truth/poke/007_mask.png"
+  },
+  {
+   "id": "metal_nut_bent_000",
+   "category": "metal_nut",
+   "defect_type": "bent",
+   "image": "metal_nut/test/bent/000.png",
+   "mask": "metal_nut/ground_truth/bent/000_mask.png"
+  },
+  {
+   "id": "metal_nut_color_001",
+   "category": "metal_nut",
+   "defect_type": "color",
+   "image": "metal_nut/test/color/001.png",
+   "mask": "metal_nut/ground_truth/color/001_mask.png"
+  },
+  {
+   "id": "metal_nut_flip_016",
+   "category": "metal_nut",
+   "defect_type": "flip",
+   "image": "metal_nut/test/flip/016.png",
+   "mask": "metal_nut/ground_truth/flip/016_mask.png"
+  },
+  {
+   "id": "metal_nut_scratch_011",
+   "category": "metal_nut",
+   "defect_type": "scratch",
+   "image": "metal_nut/test/scratch/011.png",
+   "mask": "metal_nut/ground_truth/scratch/011_mask.png"
+  },
+  {
+   "id": "pill_color_007",
+   "category": "pill",
+   "defect_type": "color",
+   "image": "pill/test/color/007.png",
+   "mask": "pill/ground_truth/color/007_mask.png"
+  },
+  {
+   "id": "pill_color_008",
+   "category": "pill",
+   "defect_type": "color",
+   "image": "pill/test/color/008.png",
+   "mask": "pill/ground_truth/color/008_mask.png"
+  },
+  {
+   "id": "pill_crack_012",
+   "category": "pill",
+   "defect_type": "crack",
+   "image": "pill/test/crack/012.png",
+   "mask": "pill/ground_truth/crack/012_mask.png"
+  },
+  {
+   "id": "pill_pill_type_005",
+   "category": "pill",
+   "defect_type": "pill_type",
+   "image": "pill/test/pill_type/005.png",
+   "mask": "pill/ground_truth/pill_type/005_mask.png"
+  },
+  {
+   "id": "screw_manipulated_front_010",
+   "category": "screw",
+   "defect_type": "manipulated_front",
+   "image": "screw/test/manipulated_front/010.png",
+   "mask": "screw/ground_truth/manipulated_front/010_mask.png"
+  },
+  {
+   "id": "screw_scratch_head_014",
+   "category": "screw",
+   "defect_type": "scratch_head",
+   "image": "screw/test/scratch_head/014.png",
+   "mask": "screw/ground_truth/scratch_head/014_mask.png"
+  },
+  {
+   "id": "screw_thread_top_001",
+   "category": "screw",
+   "defect_type": "thread_top",
+   "image": "screw/test/thread_top/001.png",
+   "mask": "screw/ground_truth/thread_top/001_mask.png"
+  },
+  {
+   "id": "screw_thread_top_015",
+   "category": "screw",
+   "defect_type": "thread_top",
+   "image": "screw/test/thread_top/015.png",
+   "mask": "screw/ground_truth/thread_top/015_mask.png"
+  },
+  {
+   "id": "tile_crack_005",
+   "category": "tile",
+   "defect_type": "crack",
+   "image": "tile/test/crack/005.png",
+   "mask": "tile/ground_truth/crack/005_mask.png"
+  },
+  {
+   "id": "tile_gray_stroke_001",
+   "category": "tile",
+   "defect_type": "gray_stroke",
+   "image": "tile/test/gray_stroke/001.png",
+   "mask": "tile/ground_truth/gray_stroke/001_mask.png"
+  },
+  {
+   "id": "tile_gray_stroke_006",
+   "category": "tile",
+   "defect_type": "gray_stroke",
+   "image": "tile/test/gray_stroke/006.png",
+   "mask": "tile/ground_truth/gray_stroke/006_mask.png"
+  },
+  {
+   "id": "tile_oil_014",
+   "category": "tile",
+   "defect_type": "oil",
+   "image": "tile/test/oil/014.png",
+   "mask": "tile/ground_truth/oil/014_mask.png"
+  },
+  {
+   "id": "toothbrush_defective_000",
+   "category": "toothbrush",
+   "defect_type": "defective",
+   "image": "toothbrush/test/defective/000.png",
+   "mask": "toothbrush/ground_truth/defective/000_mask.png"
+  },
+  {
+   "id": "toothbrush_defective_003",
+   "category": "toothbrush",
+   "defect_type": "defective",
+   "image": "toothbrush/test/defective/003.png",
+   "mask": "toothbrush/ground_truth/defective/003_mask.png"
+  },
+  {
+   "id": "toothbrush_defective_007",
+   "category": "toothbrush",
+   "defect_type": "defective",
+   "image": "toothbrush/test/defective/007.png",
+   "mask": "toothbrush/ground_truth/defective/007_mask.png"
+  },
+  {
+   "id": "toothbrush_defective_010",
+   "category": "toothbrush",
+   "defect_type": "defective",
+   "image": "toothbrush/test/defective/010.png",
+   "mask": "toothbrush/ground_truth/defective/010_mask.png"
+  },
+  {
+   "id": "transistor_cut_lead_006",
+   "category": "transistor",
+   "defect_type": "cut_lead",
+   "image": "transistor/test/cut_lead/006.png",
+   "mask": "transistor/ground_truth/cut_lead/006_mask.png"
+  },
+  {
+   "id": "transistor_damaged_case_008",
+   "category": "transistor",
+   "defect_type": "damaged_case",
+   "image": "transistor/test/damaged_case/008.png",
+   "mask": "transistor/ground_truth/damaged_case/008_mask.png"
+  },
+  {
+   "id": "transistor_damaged_case_009",
+   "category": "transistor",
+   "defect_type": "damaged_case",
+   "image": "transistor/test/damaged_case/009.png",
+   "mask": "transistor/ground_truth/damaged_case/009_mask.png"
+  },
+  {
+   "id": "transistor_misplaced_006",
+   "category": "transistor",
+   "defect_type": "misplaced",
+   "image": "transistor/test/misplaced/006.png",
+   "mask": "transistor/ground_truth/misplaced/006_mask.png"
+  },
+  {
+   "id": "wood_color_005",
+   "category": "wood",
+   "defect_type": "color",
+   "image": "wood/test/color/005.png",
+   "mask": "wood/ground_truth/color/005_mask.png"
+  },
+  {
+   "id": "wood_combined_010",
+   "category": "wood",
+   "defect_type": "combined",
+   "image": "wood/test/combined/010.png",
+   "mask": "wood/ground_truth/combined/010_mask.png"
+  },
+  {
+   "id": "wood_hole_009",
+   "category": "wood",
+   "defect_type": "hole",
+   "image": "wood/test/hole/009.png",
+   "mask": "wood/ground_truth/hole/009_mask.png"
+  },
+  {
+   "id": "wood_scratch_001",
+   "category": "wood",
+   "defect_type": "scratch",
+   "image": "wood/test/scratch/001.png",
+   "mask": "wood/ground_truth/scratch/001_mask.png"
+  },
+  {
+   "id": "zipper_broken_teeth_010",
+   "category": "zipper",
+   "defect_type": "broken_teeth",
+   "image": "zipper/test/broken_teeth/010.png",
+   "mask": "zipper/ground_truth/broken_teeth/010_mask.png"
+  },
+  {
+   "id": "zipper_broken_teeth_012",
+   "category": "zipper",
+   "defect_type": "broken_teeth",
+   "image": "zipper/test/broken_teeth/012.png",
+   "mask": "zipper/ground_truth/broken_teeth/012_mask.png"
+  },
+  {
+   "id": "zipper_fabric_interior_002",
+   "category": "zipper",
+   "defect_type": "fabric_interior",
+   "image": "zipper/test/fabric_interior/002.png",
+   "mask": "zipper/ground_truth/fabric_interior/002_mask.png"
+  },
+  {
+   "id": "zipper_rough_005",
+   "category": "zipper",
+   "defect_type": "rough",
+   "image": "zipper/test/rough/005.png",
+   "mask": "zipper/ground_truth/rough/005_mask.png"
+  }
+ ]
+}

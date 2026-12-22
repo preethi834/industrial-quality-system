@@ -1,0 +1,41 @@
+# "How it should look" (step 8g): repair the defect area, then ask PatchCore whether the part
+# still looks defective. Fixed and committed before the first GPU run; one image per defect
+# and mask, no retries, no selection among samples.
+version: counterfactual_v1
+set: eval_sets/vision/counterfactual_mvtec_v1.json
+size: 512 # both methods repair at this resolution; the patch is pasted into the full image
+mask_dilation_px: 8 # at `size`
+ssim_window: 11
+opencv:
+  method: telea
+  radius: 5
+diffusion:
+  model: sd15_inpainting # configs/assets.yaml, section cloud
+  steps: 50
+  guidance_scale: 7.5
+  strength: 1.0 # start from noise inside the mask, so the defect is not a hint
+  seed: 42
+  prompt: "a close-up product photo of {object}, flawless, intact, uniform surface"
+  negative_prompt: "defect, damage, scratch, crack, hole, cut, stain, contamination, broken, text"
+# Main result: ground-truth masks. Second, separately reported result: PatchCore's own masks
+# (anomaly map >= the calibrated threshold, 256 px). The file holds masks only, no pixels; it
+# is git-ignored and reaches Kaggle as a private input.
+predicted_masks:
+  file: counterfactual_predicted_masks_v1.json
+  sha256: 4304f13c0ccd8ebd54dca0abe70046a2e836ec677e516842ce463f6d804a9d3d # pragma: allowlist secret (checksum)
+objects:
+  bottle: the opening of a glass bottle seen from above
+  cable: the cross-section of a three-wire electric cable
+  capsule: a medicine capsule
+  carpet: grey woven carpet
+  grid: a metal wire grid
+  hazelnut: a whole hazelnut
+  leather: brown leather
+  metal_nut: a metal nut seen from above
+  pill: a white oval pill with small red speckles
+  screw: a metal screw
+  tile: a speckled stone tile
+  toothbrush: the bristles of a toothbrush head
+  transistor: a transistor mounted on a perforated circuit board
+  wood: a wooden board with vertical grain
+  zipper: a closed zipper on black fabric
