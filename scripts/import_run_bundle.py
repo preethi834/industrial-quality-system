@@ -8,6 +8,9 @@ the same pipeline as PatchCore, and logs one MLflow run (tag source=cloud) with 
 the cloud metrics and the local ones. Exit code 1 if the local image AUROC differs from
 the cloud one by more than --tolerance (default 0.005).
 
+A detector bundle must have been trained with the committed --config. A smoke run (fewer
+steps) is not a result: --smoke accepts it and installs it to models/<detector>_smoke/.
+
 Bundles of other kinds (inpaint, lora; iqs_common.run_bundle) are checked the same way
 (members, checksums, git commit, committed input files) and installed to
 models/<kind>/<name>/ with one MLflow run holding the cloud metrics; their local
@@ -22,6 +25,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import yaml
+
 from iqs_common.run_bundle import (
     BUNDLE_FORMAT,
     RunBundleError,
@@ -31,7 +36,7 @@ from iqs_common.run_bundle import (
 )
 from iqs_vision.bundles import BundleError, check_against_repo, read_bundle
 from iqs_vision.data.splits import SplitManifest
-from iqs_vision.detectors.efficientad import EfficientADDetector
+from iqs_vision.detectors.efficientad import EfficientADConfig, EfficientADDetector
 from iqs_vision.pipeline import evaluate
 from iqs_vision.tracking import mlflow_run
 
@@ -91,6 +96,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--models-root", type=Path, default=ROOT / "models")
     p.add_argument("--mlruns", type=Path, default=ROOT / "mlruns")
     p.add_argument("--tolerance", type=float, default=0.005)
+    p.add_argument("--config", type=Path, default=ROOT / "configs/vision/efficientad.yaml")
+    p.add_argument("--smoke", action="store_true", help="accept a smoke run; kept separate")
     p.add_argument("--no-eval", action="store_true", help="install without CPU re-evaluation")
     p.add_argument("--no-mlflow", action="store_true")
     args = p.parse_args(argv)
@@ -106,18 +113,27 @@ def main(argv: list[str] | None = None) -> int:
             raise BundleError(f"unsupported detector {info.detector!r}")
         manifest = SplitManifest.load(args.manifests / f"{info.category}.json")
         check_against_repo(info, manifest.fingerprint(), commit_known(info.git_commit))
+        committed = EfficientADConfig.model_validate(yaml.safe_load(args.config.read_text()))
+        changed = {
+            k: (info.config.get(k), v)
+            for k, v in committed.model_dump(mode="json").items()
+            if info.config.get(k) != v
+        }
+        if changed and not (args.smoke and set(changed) == {"max_steps"}):
+            raise BundleError(f"trained with other settings than {args.config.name}: {changed}")
     except (BundleError, FileNotFoundError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    out = args.models_root / info.detector / info.category / info.protocol
+    detector_dir = info.detector + ("_smoke" if changed else "")
+    out = args.models_root / detector_dir / info.category / info.protocol
     out.mkdir(parents=True, exist_ok=True)
     (out / "model.pt").write_bytes(model_bytes)
     det, _ = EfficientADDetector.load(out / "model.pt")
-    print(f"installed {info.detector}/{info.category}/{info.protocol} -> {out}")
+    print(f"installed {detector_dir}/{info.category}/{info.protocol} -> {out}")
     result: dict[str, object] = {"category": info.category, "cloud": info.metrics}
     status = 0
     with mlflow_run(
-        "efficientad-mvtec_ad",
+        f"{detector_dir}-mvtec_ad",
         f"{info.category}-{info.protocol}-import",
         tracking_dir=args.mlruns,
         params={

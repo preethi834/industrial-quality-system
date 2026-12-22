@@ -1,0 +1,25 @@
+# Order in which finetune/efficientad trains the 15 MVTec AD categories, fixed and committed
+# before the first run. Rule: bottle first (the demo category), then ascending PatchCore image
+# AUROC in reports/patchcore_mvtec_ad_official.md (three decimals; ties alphabetical), because
+# a second detector is most informative where PatchCore is weakest.
+#
+# If the GPU quota ends early, the categories that finished are reported as a declared subset
+# and all others are listed as not run. The order is never changed after seeing a result, a
+# failed category is reported as failed, and a subset mean is not compared with 15-category
+# means: the early categories are the hard ones for PatchCore.
+order:
+  - bottle
+  - toothbrush
+  - pill
+  - screw
+  - zipper
+  - carpet
+  - grid
+  - wood
+  - capsule
+  - cable
+  - metal_nut
+  - transistor
+  - hazelnut
+  - leather
+  - tile

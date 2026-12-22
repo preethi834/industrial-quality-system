@@ -1,7 +1,7 @@
 """EfficientAD (Batzner et al., WACV 2024) — CPU inference of a model trained on a GPU.
 
 Training needs a GPU and two downloads (ImageNette for the penalty loss, the
-pre-trained teacher), so it runs in finetune/efficientad/ on Colab/Kaggle through
+pre-trained teacher), so it runs in finetune/efficientad/ on Kaggle through
 scripts/train_efficientad.py and comes back as a run bundle (iqs_vision.bundles).
 This module only rebuilds anomalib's EfficientAdModel from the bundled state dict
 (teacher, student, autoencoder, feature mean/std and map quantiles are all in it)
@@ -19,6 +19,7 @@ import numpy as np
 import torch
 from pydantic import BaseModel, ConfigDict, Field
 
+from iqs_vision.data.splits import ManifestEntry, SplitManifest
 from iqs_vision.detectors.base import DetectorOutput, FitStats
 
 FORMAT_VERSION = 1
@@ -33,8 +34,25 @@ class EfficientADConfig(BaseModel):
     pad_maps: bool = True
     image_size: int = Field(default=256, ge=64)
     max_steps: int = Field(default=70_000, ge=1)  # paper / anomalib default
+    # Train images kept out of training, used only for the map-normalisation quantiles.
+    norm_holdout_fraction: float = Field(default=0.1, gt=0, lt=1)
     batch_size: int = 1  # EfficientAD trains with batch size 1
     seed: int = 42
+
+
+def split_norm_holdout(
+    manifest: SplitManifest, fraction: float, seed: int
+) -> tuple[list[ManifestEntry], list[ManifestEntry]]:
+    """(training images, held-out images) from the official train set; never a test image."""
+    entries = sorted(manifest.fit_entries("official"), key=lambda e: e.path)
+    if len(entries) < 2:
+        raise ValueError("need at least two training images to hold one out")
+    n = max(1, round(fraction * len(entries)))
+    held = set(np.random.default_rng(seed).permutation(len(entries))[:n].tolist())
+    return (
+        [e for i, e in enumerate(entries) if i not in held],
+        [e for i, e in enumerate(entries) if i in held],
+    )
 
 
 def build_model(cfg: EfficientADConfig) -> Any:

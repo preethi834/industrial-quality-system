@@ -120,7 +120,7 @@ POST /v1/inspections ─► score, provisional threshold (max calib score), deci
       ▲
 dashboard 2_Defect_Inspection (upload → result)
 
-finetune/efficientad (Colab GPU) ─► run bundle ─► import_run_bundle.py (verify, CPU re-eval)
+finetune/efficientad (Kaggle GPU) ─► run bundle ─► import_run_bundle.py (verify, CPU re-eval)
 ```
 
 Weights and datasets are never downloaded at runtime: everything external is in

@@ -1,10 +1,14 @@
 # EfficientAD-S (step 1g), trained on a free cloud GPU (finetune/efficientad). anomalib 2.7
 # defaults: small model, 384 teacher channels, 256 px, batch size 1, 70 000 steps (paper).
+# norm_holdout_fraction: seeded share of the train images kept out of training and used only
+# for the map normalisation (90 % / 99.5 % quantiles), as in the paper. anomalib's default
+# takes the good *test* images for this; no test image is used here.
 model_size: small
 teacher_out_channels: 384
 padding: false
 pad_maps: true
 image_size: 256
 max_steps: 70000
+norm_holdout_fraction: 0.1
 batch_size: 1
 seed: 42

@@ -212,7 +212,9 @@ calibration images are never seen by the detector; Rev 2 §3.9 forbids implicit 
 7. **EfficientAD trains only in the cloud** (`finetune/efficientad`, same script + config) and
    returns as a **run bundle** (zip: `bundle.json` + `model.pt`, checksums, git commit,
    manifest fingerprint). The importer rejects tampering, extra members, a different manifest
-   or an unknown commit, re-evaluates on CPU and requires |Δ image AUROC| ≤ 0.005.
+   or an unknown commit, re-evaluates on CPU and requires |Δ image AUROC| ≤ 0.005. The map
+   normalisation uses a seeded 10 % of the train images, held out of training as in the paper;
+   anomalib's default (`same_as_test`) would use the good test images.
 
 **Consequences.** Published-number comparisons use `official` models; the API serves `deploy`
 models, so the two tables differ slightly (20 % fewer fit images). Training all 15 categories

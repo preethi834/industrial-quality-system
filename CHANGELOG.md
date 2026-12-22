@@ -14,9 +14,19 @@ versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
   members and checks of the commit and the committed input files. EfficientAD bundles (format 1)
   import as before.
 - `finetune/README.md`: rules and one-time setup for the Kaggle notebooks.
+- EfficientAD on Kaggle (#15): notebook for GPU T4 x2, `scripts/run_efficientad_queue.py` (one
+  category per GPU, time budget, finished / failed / not-run summary), the category order fixed
+  in `configs/vision/efficientad_queue.yaml`, and a step-by-step README. Not run yet.
 
 ### Changed
 - `*.zip` and `release/bundles/` are git-ignored, so a run bundle cannot be committed.
+- `scripts/import_run_bundle.py` rejects detector bundles trained with other settings than the
+  committed config; `--smoke` installs a smoke run apart from real results.
+
+### Fixed
+- EfficientAD training normalised its maps with the good test images (anomalib's default). It now
+  holds out a seeded 10 % of the train images, and always computes the normalisation after the
+  last step instead of at the last epoch end. No model had been trained with the old code.
 
 ## [Unreleased] — fresh-clone setup, part C
 
