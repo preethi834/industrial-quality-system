@@ -10,6 +10,8 @@ its notebook, its pinned requirements and a README with the exact steps. Results
   Kaggle dataset `mannarupreethi/mvtec-ad-private` and are only attached as an input.
 - `/kaggle/working` (the notebook's output) holds run bundles only. The last cell runs
   `scripts/kaggle_session.py check-output`, which fails if anything else is there.
+  One exception: `finetune/lora/build_data.ipynb` writes simulated cases as text, the input of
+  the LoRA training notebook.
 - Bundles are git-ignored. Never commit, upload or share them.
 - No secrets are needed: the repository is public and no download asks for a login.
 - Downloads are listed in the `cloud` section of `configs/assets.yaml` (approvals in

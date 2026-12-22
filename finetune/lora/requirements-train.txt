@@ -1,0 +1,8 @@
+# Kaggle GPU session for LoRA training (step 8f). The runtime's CUDA torch is kept;
+# transformers, pydantic, pyyaml and safetensors match uv.lock.
+transformers==5.23.0
+peft==0.22.0
+accelerate==1.16.0
+pydantic==2.14.3
+pyyaml==6.0.3
+safetensors==0.8.0

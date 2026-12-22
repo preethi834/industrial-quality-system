@@ -22,6 +22,10 @@ versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
   for diffusion inpainting whose bundle holds only generated pixels inside the mask, and
   `scripts/evaluate_counterfactual.py` for the local PatchCore comparison. Not run yet; the API
   capability stays off.
+- Own small model (step 8f): prompt and answer schema (`iqs_diagnosis.llm`), examples from
+  simulator ground truth and the 8D template, a Kaggle CPU notebook that builds them, a GPU
+  notebook for LoRA on Qwen2.5-1.5B-Instruct, and `scripts/evaluate_lora.py`, which recomputes the
+  metrics locally from the predictions. Not run yet; not connected to the agent.
 
 ### Changed
 - `*.zip` and `release/bundles/` are git-ignored, so a run bundle cannot be committed.
