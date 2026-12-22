@@ -218,3 +218,27 @@ def test_fit_then_posterior_identifies_clean_causes() -> None:
     post = net.posterior_dict({"sb": True})
     assert max(post, key=post.__getitem__) == "B"
     assert post["B"] > 0.95
+
+
+def test_committed_network_file_is_consistent() -> None:
+    """configs/diagnosis/bayes: fingerprint matches, tau follows the stated dev rule."""
+    import json
+
+    from iqs_diagnosis.symptoms.vocabulary import load_vocabulary
+
+    from .conftest import REPO_ROOT, VOCABULARY_PATH
+
+    data = json.loads(
+        (REPO_ROOT / "configs/diagnosis/bayes/bn_dx_corpus_v2.json").read_text(encoding="utf-8")
+    )
+    net = CauseSymptomNetwork.from_json(data["network"])
+    assert net.fingerprint() == data["network_fingerprint"]
+    assert net.symptoms == load_vocabulary(VOCABULARY_PATH).codes
+    assert len(net.causes) == 8
+    table = data["selection"]["tau_table"]
+    meeting = [r["tau"] for r in table if r["wrong_stop"] <= 0.05]
+    assert data["tau_rule_met"] and data["tau"] == min(meeting)
+    best = min(data["selection"]["smoothing_table"], key=lambda r: r["dev_nll"])
+    assert net.smoothing == best["smoothing"]
+    grid = data["selection"]["smoothing_grid"]
+    assert min(grid) < net.smoothing < max(grid)  # optimum not on the grid edge

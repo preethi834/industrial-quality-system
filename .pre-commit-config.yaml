@@ -61,7 +61,10 @@ repos:
         # by packages/vision/tests/test_decision_evaluate.py; owner decision, KNOWN_ISSUES #36).
         # Step-7 e2e / demo reports hold hashes and IDs (tests/e2e/test_quality_loop.py,
         # scripts/demo_loop.py).
-        exclude: ^(uv\.lock|\.secrets\.baseline|eval_sets/vision/[a-z0-9_]+/[a-z0-9_]+\.json|eval_sets/diagnosis/sim/[a-z0-9_]+\.json|eval_sets/diagnosis/nhtsa/[a-z0-9_]+\.manifest\.json|reports/costs_vision\.json|reports/quality_loop/(e2e|demo_[a-z_]+)_[0-9]{8}T[0-9]{6}Z\.json)$
+        # Step-8a network file and evaluation report hold data hashes and the network
+        # fingerprint; exact paths only, schema fixed by
+        # packages/diagnosis/tests/test_questions_artifacts_schema.py (owner decision).
+        exclude: ^(uv\.lock|\.secrets\.baseline|eval_sets/vision/[a-z0-9_]+/[a-z0-9_]+\.json|eval_sets/diagnosis/sim/[a-z0-9_]+\.json|eval_sets/diagnosis/nhtsa/[a-z0-9_]+\.manifest\.json|reports/costs_vision\.json|configs/diagnosis/bayes/bn_dx_corpus_v2\.json|reports/diagnosis/questions_qa_eval_v1\.json|reports/quality_loop/(e2e|demo_[a-z_]+)_[0-9]{8}T[0-9]{6}Z\.json)$
 
       # --- lockfile ---
       - id: uv-lock-check

@@ -1,0 +1,1587 @@
+{
+  "bootstrap": {
+    "level": 0.95,
+    "method": "percentile",
+    "n_boot": 10000,
+    "seed": 0
+  },
+  "ceiling_all_symptoms": {
+    "n": 284,
+    "top1": 0.9753521126760564,
+    "top1_with_posterior_ge_tau": 0.8450704225352113,
+    "wrong_with_posterior_ge_tau": 0.0
+  },
+  "data": {
+    "labels_sha256": "63c16c848636da09acc994aa019de9d81d36fe72466e47d10c7f9a1c2414d384",
+    "profiles_sha256": "816fa10924f200bec9dbe6caf928b887dcef5231d4310a41ed2dc061874c7796",
+    "seconds_profiles": 55.6,
+    "seconds_simulate": 199.1
+  },
+  "evaluation": "step 8a smart questions",
+  "exploratory": {
+    "label": "added after seeing the results (exploratory)",
+    "misspecification": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "sigma": 0.5
+    },
+    "results": {
+      "misspec_sigma0.5_seed0": {
+        "answers_changed_share": 0.03131949592290586,
+        "censored_value": 17,
+        "fixed_order": [
+          "machine_temperature_rise",
+          "dimension_mean_shift",
+          "temperature_rise_all_machines",
+          "ambient_temperature_high",
+          "setpoint_change",
+          "gauge_check_drift",
+          "vibration_rise",
+          "tool_wear_rate_rise",
+          "spindle_load_rise",
+          "rejects_concentrate_batch",
+          "batch_load_rise",
+          "rejects_concentrate_machine",
+          "dimension_shift_one_machine",
+          "dimension_spread_increase",
+          "rejects_concentrate_shift",
+          "power_deviation"
+        ],
+        "free": [
+          "reject_rate_increase",
+          "reject_reason_dimension",
+          "reject_reason_surface"
+        ],
+        "label": "added after seeing the results (exploratory)",
+        "n_cases": 284,
+        "paired": {
+          "eig_minus_fixed": {
+            "ci_high": -2.140845070422535,
+            "ci_low": -3.0492957746478875,
+            "mean_diff": -2.602112676056338,
+            "n": 284
+          },
+          "eig_minus_random": {
+            "ci_high": -4.77481514084507,
+            "ci_low": -5.538389084507042,
+            "mean_diff": -5.159859154929576,
+            "n": 284
+          },
+          "fixed_minus_random": {
+            "ci_high": -2.210035211267605,
+            "ci_low": -2.902310739436619,
+            "mean_diff": -2.557746478873239,
+            "n": 284
+          }
+        },
+        "policies": {
+          "eig": {
+            "ci95": [
+              7.454225352112676,
+              8.68661971830986
+            ],
+            "mean_questions_asked": 7.830985915492958,
+            "mean_questions_to_success": 8.059859154929578,
+            "n": 284,
+            "policy": "eig",
+            "share": {
+              "exhausted": 0.22887323943661972,
+              "success": 0.7711267605633803,
+              "wrong_stop": 0.0
+            }
+          },
+          "fixed": {
+            "ci95": [
+              10.172535211267606,
+              11.140845070422536
+            ],
+            "mean_questions_asked": 10.482394366197184,
+            "mean_questions_to_success": 10.661971830985916,
+            "n": 284,
+            "policy": "fixed",
+            "share": {
+              "exhausted": 0.1795774647887324,
+              "success": 0.8204225352112676,
+              "wrong_stop": 0.0
+            }
+          },
+          "random": {
+            "ci95": [
+              12.945770246478874,
+              13.503173415492958
+            ],
+            "mean_questions_asked": 12.987852112676057,
+            "mean_questions_to_success": 13.219718309859156,
+            "n": 284,
+            "policy": "random",
+            "share": {
+              "exhausted": 0.23186619718309867,
+              "success": 0.7681338028169016,
+              "wrong_stop": 0.0
+            }
+          }
+        },
+        "q_max": 16
+      },
+      "misspec_sigma0.5_seed1": {
+        "answers_changed_share": 0.03669384729429207,
+        "censored_value": 17,
+        "fixed_order": [
+          "machine_temperature_rise",
+          "dimension_mean_shift",
+          "temperature_rise_all_machines",
+          "ambient_temperature_high",
+          "setpoint_change",
+          "gauge_check_drift",
+          "vibration_rise",
+          "tool_wear_rate_rise",
+          "spindle_load_rise",
+          "rejects_concentrate_batch",
+          "batch_load_rise",
+          "rejects_concentrate_machine",
+          "dimension_shift_one_machine",
+          "dimension_spread_increase",
+          "rejects_concentrate_shift",
+          "power_deviation"
+        ],
+        "free": [
+          "reject_rate_increase",
+          "reject_reason_dimension",
+          "reject_reason_surface"
+        ],
+        "label": "added after seeing the results (exploratory)",
+        "n_cases": 284,
+        "paired": {
+          "eig_minus_fixed": {
+            "ci_high": -2.5668133802816913,
+            "ci_low": -3.390845070422535,
+            "mean_diff": -2.9788732394366195,
+            "n": 284
+          },
+          "eig_minus_random": {
+            "ci_high": -4.298415492957746,
+            "ci_low": -5.196483274647886,
+            "mean_diff": -4.749823943661971,
+            "n": 284
+          },
+          "fixed_minus_random": {
+            "ci_high": -1.417948943661971,
+            "ci_low": -2.129062499999999,
+            "mean_diff": -1.7709507042253512,
+            "n": 284
+          }
+        },
+        "policies": {
+          "eig": {
+            "ci95": [
+              8.024647887323944,
+              9.334507042253522
+            ],
+            "mean_questions_asked": 8.387323943661972,
+            "mean_questions_to_success": 8.67605633802817,
+            "n": 284,
+            "policy": "eig",
+            "share": {
+              "exhausted": 0.2887323943661972,
+              "success": 0.7112676056338029,
+              "wrong_stop": 0.0
+            }
+          },
+          "fixed": {
+            "ci95": [
+              11.133802816901408,
+              12.17605633802817
+            ],
+            "mean_questions_asked": 11.295774647887324,
+            "mean_questions_to_success": 11.654929577464788,
+            "n": 284,
+            "policy": "fixed",
+            "share": {
+              "exhausted": 0.2852112676056338,
+              "success": 0.704225352112676,
+              "wrong_stop": 0.01056338028169014
+            }
+          },
+          "random": {
+            "ci95": [
+              13.126408450704224,
+              13.731166373239434
+            ],
+            "mean_questions_asked": 13.121654929577465,
+            "mean_questions_to_success": 13.42588028169014,
+            "n": 284,
+            "policy": "random",
+            "share": {
+              "exhausted": 0.29823943661971836,
+              "success": 0.7001760563380284,
+              "wrong_stop": 0.0015845070422535214
+            }
+          }
+        },
+        "q_max": 16
+      },
+      "misspec_sigma0.5_seed2": {
+        "answers_changed_share": 0.061527057079318014,
+        "censored_value": 17,
+        "fixed_order": [
+          "machine_temperature_rise",
+          "dimension_mean_shift",
+          "temperature_rise_all_machines",
+          "ambient_temperature_high",
+          "setpoint_change",
+          "gauge_check_drift",
+          "vibration_rise",
+          "tool_wear_rate_rise",
+          "spindle_load_rise",
+          "rejects_concentrate_batch",
+          "batch_load_rise",
+          "rejects_concentrate_machine",
+          "dimension_shift_one_machine",
+          "dimension_spread_increase",
+          "rejects_concentrate_shift",
+          "power_deviation"
+        ],
+        "free": [
+          "reject_rate_increase",
+          "reject_reason_dimension",
+          "reject_reason_surface"
+        ],
+        "label": "added after seeing the results (exploratory)",
+        "n_cases": 284,
+        "paired": {
+          "eig_minus_fixed": {
+            "ci_high": -2.147887323943662,
+            "ci_low": -2.98943661971831,
+            "mean_diff": -2.563380281690141,
+            "n": 284
+          },
+          "eig_minus_random": {
+            "ci_high": -2.462495598591547,
+            "ci_low": -3.505818661971829,
+            "mean_diff": -2.9843309859154914,
+            "n": 284
+          },
+          "fixed_minus_random": {
+            "ci_high": -0.09963908450704043,
+            "ci_low": -0.7542341549295757,
+            "mean_diff": -0.42095070422535036,
+            "n": 284
+          }
+        },
+        "policies": {
+          "eig": {
+            "ci95": [
+              10.47887323943662,
+              11.883802816901408
+            ],
+            "mean_questions_asked": 10.514084507042254,
+            "mean_questions_to_success": 11.183098591549296,
+            "n": 284,
+            "policy": "eig",
+            "share": {
+              "exhausted": 0.4788732394366197,
+              "success": 0.5,
+              "wrong_stop": 0.02112676056338028
+            }
+          },
+          "fixed": {
+            "ci95": [
+              13.246478873239436,
+              14.22887323943662
+            ],
+            "mean_questions_asked": 13.200704225352112,
+            "mean_questions_to_success": 13.746478873239436,
+            "n": 284,
+            "policy": "fixed",
+            "share": {
+              "exhausted": 0.5211267605633803,
+              "success": 0.4753521126760563,
+              "wrong_stop": 0.0035211267605633804
+            }
+          },
+          "random": {
+            "ci95": [
+              13.876927816901405,
+              14.456866197183095
+            ],
+            "mean_questions_asked": 13.697535211267606,
+            "mean_questions_to_success": 14.167429577464786,
+            "n": 284,
+            "policy": "random",
+            "share": {
+              "exhausted": 0.4549295774647888,
+              "success": 0.5399647887323944,
+              "wrong_stop": 0.005105633802816902
+            }
+          }
+        },
+        "q_max": 16
+      },
+      "misspec_sigma0.5_seed3": {
+        "answers_changed_share": 0.06745737583395107,
+        "censored_value": 17,
+        "fixed_order": [
+          "machine_temperature_rise",
+          "dimension_mean_shift",
+          "temperature_rise_all_machines",
+          "ambient_temperature_high",
+          "setpoint_change",
+          "gauge_check_drift",
+          "vibration_rise",
+          "tool_wear_rate_rise",
+          "spindle_load_rise",
+          "rejects_concentrate_batch",
+          "batch_load_rise",
+          "rejects_concentrate_machine",
+          "dimension_shift_one_machine",
+          "dimension_spread_increase",
+          "rejects_concentrate_shift",
+          "power_deviation"
+        ],
+        "free": [
+          "reject_rate_increase",
+          "reject_reason_dimension",
+          "reject_reason_surface"
+        ],
+        "label": "added after seeing the results (exploratory)",
+        "n_cases": 284,
+        "paired": {
+          "eig_minus_fixed": {
+            "ci_high": -0.852112676056338,
+            "ci_low": -1.4154929577464788,
+            "mean_diff": -1.1408450704225352,
+            "n": 284
+          },
+          "eig_minus_random": {
+            "ci_high": -3.231329225352111,
+            "ci_low": -4.070255281690139,
+            "mean_diff": -3.645422535211266,
+            "n": 284
+          },
+          "fixed_minus_random": {
+            "ci_high": -2.1836135563380266,
+            "ci_low": -2.8315140845070403,
+            "mean_diff": -2.5045774647887304,
+            "n": 284
+          }
+        },
+        "policies": {
+          "eig": {
+            "ci95": [
+              10.133802816901408,
+              11.507042253521126
+            ],
+            "mean_questions_asked": 10.05281690140845,
+            "mean_questions_to_success": 10.820422535211268,
+            "n": 284,
+            "policy": "eig",
+            "share": {
+              "exhausted": 0.41901408450704225,
+              "success": 0.5422535211267606,
+              "wrong_stop": 0.03873239436619718
+            }
+          },
+          "fixed": {
+            "ci95": [
+              11.380281690140846,
+              12.528169014084508
+            ],
+            "mean_questions_asked": 11.461267605633802,
+            "mean_questions_to_success": 11.961267605633802,
+            "n": 284,
+            "policy": "fixed",
+            "share": {
+              "exhausted": 0.4084507042253521,
+              "success": 0.5774647887323944,
+              "wrong_stop": 0.014084507042253521
+            }
+          },
+          "random": {
+            "ci95": [
+              14.163028169014083,
+              14.763032570422533
+            ],
+            "mean_questions_asked": 13.94242957746479,
+            "mean_questions_to_success": 14.465845070422535,
+            "n": 284,
+            "policy": "random",
+            "share": {
+              "exhausted": 0.4765845070422536,
+              "success": 0.5105633802816902,
+              "wrong_stop": 0.01285211267605634
+            }
+          }
+        },
+        "q_max": 16
+      },
+      "misspec_sigma0.5_seed4": {
+        "answers_changed_share": 0.07023721275018532,
+        "censored_value": 17,
+        "fixed_order": [
+          "machine_temperature_rise",
+          "dimension_mean_shift",
+          "temperature_rise_all_machines",
+          "ambient_temperature_high",
+          "setpoint_change",
+          "gauge_check_drift",
+          "vibration_rise",
+          "tool_wear_rate_rise",
+          "spindle_load_rise",
+          "rejects_concentrate_batch",
+          "batch_load_rise",
+          "rejects_concentrate_machine",
+          "dimension_shift_one_machine",
+          "dimension_spread_increase",
+          "rejects_concentrate_shift",
+          "power_deviation"
+        ],
+        "free": [
+          "reject_rate_increase",
+          "reject_reason_dimension",
+          "reject_reason_surface"
+        ],
+        "label": "added after seeing the results (exploratory)",
+        "n_cases": 284,
+        "paired": {
+          "eig_minus_fixed": {
+            "ci_high": -1.8098591549295775,
+            "ci_low": -2.806338028169014,
+            "mean_diff": -2.3028169014084505,
+            "n": 284
+          },
+          "eig_minus_random": {
+            "ci_high": -2.5580941901408427,
+            "ci_low": -3.431346830985914,
+            "mean_diff": -2.9973591549295753,
+            "n": 284
+          },
+          "fixed_minus_random": {
+            "ci_high": -0.39752640845070214,
+            "ci_low": -0.9915580985915473,
+            "mean_diff": -0.6945422535211245,
+            "n": 284
+          }
+        },
+        "policies": {
+          "eig": {
+            "ci95": [
+              11.193661971830986,
+              12.53169014084507
+            ],
+            "mean_questions_asked": 11.32394366197183,
+            "mean_questions_to_success": 11.866197183098592,
+            "n": 284,
+            "policy": "eig",
+            "share": {
+              "exhausted": 0.5422535211267606,
+              "success": 0.45774647887323944,
+              "wrong_stop": 0.0
+            }
+          },
+          "fixed": {
+            "ci95": [
+              13.827464788732394,
+              14.507042253521126
+            ],
+            "mean_questions_asked": 13.683098591549296,
+            "mean_questions_to_success": 14.169014084507042,
+            "n": 284,
+            "policy": "fixed",
+            "share": {
+              "exhausted": 0.4859154929577465,
+              "success": 0.5140845070422535,
+              "wrong_stop": 0.0
+            }
+          },
+          "random": {
+            "ci95": [
+              14.581509683098592,
+              15.139617077464786
+            ],
+            "mean_questions_asked": 14.313028169014087,
+            "mean_questions_to_success": 14.863556338028166,
+            "n": 284,
+            "policy": "random",
+            "share": {
+              "exhausted": 0.5505281690140846,
+              "success": 0.4494718309859156,
+              "wrong_stop": 0.0
+            }
+          }
+        },
+        "q_max": 16
+      }
+    }
+  },
+  "family": "qa_eval_v1",
+  "family_manifest": "eval_sets/diagnosis/sim/qa_eval_v1_family.json",
+  "family_sha256": "f26c876bb78a78c463192e7cbd6b2f3b3d01cc11096db39ff5a220b21db165df",
+  "metric": "questions until the true cause is top-1 with posterior >= tau; wrong stops and exhausted cases censored at q_max + 1",
+  "misspecification": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "sigma": 0.25
+  },
+  "network_file": "configs/diagnosis/bayes/bn_dx_corpus_v2.json",
+  "network_fingerprint": "53c9fb6a06a9",
+  "new_problems": {
+    "n": 94,
+    "n_by_cause": {
+      "MACHINE.DRIVE_FAULT": 44,
+      "PERSONNEL.PART_HANDLING_ERROR": 50
+    },
+    "note": "stress test: the true cause has no state in the network, so any stop is wrong",
+    "policies": {
+      "eig": {
+        "confident_stop_share": 0.32978723404255317,
+        "exhausted_share": 0.6702127659574468,
+        "mean_questions_asked": 14.957446808510639
+      },
+      "fixed": {
+        "confident_stop_share": 0.3829787234042553,
+        "exhausted_share": 0.6170212765957447,
+        "mean_questions_asked": 13.702127659574469
+      },
+      "random": {
+        "confident_stop_share": 0.32712765957446815,
+        "exhausted_share": 0.672872340425532,
+        "mean_questions_asked": 15.167553191489361
+      }
+    }
+  },
+  "noise_seed": 8102,
+  "outcomes": [
+    "success",
+    "wrong_stop",
+    "exhausted"
+  ],
+  "random_repeats": 20,
+  "results": {
+    "concentration_free": {
+      "censored_value": 14,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "batch_load_rise",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface",
+        "rejects_concentrate_machine",
+        "rejects_concentrate_batch",
+        "rejects_concentrate_shift"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -3.278169014084507,
+          "ci_low": -3.943661971830986,
+          "mean_diff": -3.609154929577465,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -4.20544014084507,
+          "ci_low": -4.757046654929578,
+          "mean_diff": -4.485035211267606,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -0.6202332746478871,
+          "ci_low": -1.1350396126760558,
+          "mean_diff": -0.8758802816901402,
+          "n": 284
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            4.933098591549296,
+            5.904929577464789
+          ],
+          "mean_questions_asked": 5.264084507042254,
+          "mean_questions_to_success": 5.411971830985915,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.14788732394366197,
+            "success": 0.852112676056338,
+            "wrong_stop": 0.0
+          }
+        },
+        "fixed": {
+          "ci95": [
+            8.654929577464788,
+            9.387323943661972
+          ],
+          "mean_questions_asked": 8.873239436619718,
+          "mean_questions_to_success": 9.02112676056338,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.14788732394366197,
+            "success": 0.852112676056338,
+            "wrong_stop": 0.0
+          }
+        },
+        "random": {
+          "ci95": [
+            9.626584507042253,
+            10.16531690140845
+          ],
+          "mean_questions_asked": 9.743133802816901,
+          "mean_questions_to_success": 9.897007042253522,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.1538732394366198,
+            "success": 0.8461267605633805,
+            "wrong_stop": 0.0
+          }
+        }
+      },
+      "q_max": 13
+    },
+    "main": {
+      "censored_value": 17,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "rejects_concentrate_batch",
+        "batch_load_rise",
+        "rejects_concentrate_machine",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "rejects_concentrate_shift",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -3.1690140845070425,
+          "ci_low": -3.926056338028169,
+          "mean_diff": -3.5492957746478875,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -5.231514084507041,
+          "ci_low": -5.859687500000001,
+          "mean_diff": -5.551584507042253,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -1.6617957746478866,
+          "ci_low": -2.3424427816901403,
+          "mean_diff": -2.0022887323943657,
+          "n": 284
+        }
+      },
+      "per_cause": {
+        "eig": {
+          "ENVIRONMENT.AMBIENT_TEMPERATURE_DEVIATION": {
+            "mean_questions_to_success": 3.0,
+            "n": 50,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.FIXTURE_MISALIGNMENT": {
+            "mean_questions_to_success": 11.585365853658537,
+            "n": 41,
+            "success": 0.43902439024390244,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.INSUFFICIENT_COOLING": {
+            "mean_questions_to_success": 9.0,
+            "n": 32,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.SPINDLE_OVERLOAD": {
+            "mean_questions_to_success": 17.0,
+            "n": 17,
+            "success": 0.0,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.TOOL_WEAR": {
+            "mean_questions_to_success": 5.0,
+            "n": 31,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          },
+          "MATERIAL.BAD_BATCH": {
+            "mean_questions_to_success": 8.5625,
+            "n": 16,
+            "success": 0.9375,
+            "wrong_stop": 0.0
+          },
+          "MEASUREMENT.SENSOR_DRIFT": {
+            "mean_questions_to_success": 4.0,
+            "n": 49,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          },
+          "METHOD.WRONG_PROCESS_PARAMETERS": {
+            "mean_questions_to_success": 6.229166666666667,
+            "n": 48,
+            "success": 0.9791666666666666,
+            "wrong_stop": 0.0
+          }
+        },
+        "fixed": {
+          "ENVIRONMENT.AMBIENT_TEMPERATURE_DEVIATION": {
+            "mean_questions_to_success": 4.0,
+            "n": 50,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.FIXTURE_MISALIGNMENT": {
+            "mean_questions_to_success": 14.560975609756097,
+            "n": 41,
+            "success": 0.43902439024390244,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.INSUFFICIENT_COOLING": {
+            "mean_questions_to_success": 11.0,
+            "n": 32,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.SPINDLE_OVERLOAD": {
+            "mean_questions_to_success": 17.0,
+            "n": 17,
+            "success": 0.0,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.TOOL_WEAR": {
+            "mean_questions_to_success": 8.0,
+            "n": 31,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          },
+          "MATERIAL.BAD_BATCH": {
+            "mean_questions_to_success": 12.125,
+            "n": 16,
+            "success": 0.8125,
+            "wrong_stop": 0.0
+          },
+          "MEASUREMENT.SENSOR_DRIFT": {
+            "mean_questions_to_success": 13.0,
+            "n": 49,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          },
+          "METHOD.WRONG_PROCESS_PARAMETERS": {
+            "mean_questions_to_success": 10.0,
+            "n": 48,
+            "success": 1.0,
+            "wrong_stop": 0.0
+          }
+        },
+        "random": {
+          "ENVIRONMENT.AMBIENT_TEMPERATURE_DEVIATION": {
+            "mean_questions_to_success": 10.293,
+            "n": 50,
+            "success": 1.0000000000000002,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.FIXTURE_MISALIGNMENT": {
+            "mean_questions_to_success": 13.323170731707316,
+            "n": 41,
+            "success": 0.4390243902439026,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.INSUFFICIENT_COOLING": {
+            "mean_questions_to_success": 14.201562500000001,
+            "n": 32,
+            "success": 1.0000000000000002,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.SPINDLE_OVERLOAD": {
+            "mean_questions_to_success": 16.999999999999996,
+            "n": 17,
+            "success": 0.0,
+            "wrong_stop": 0.0
+          },
+          "MACHINE.TOOL_WEAR": {
+            "mean_questions_to_success": 11.412903225806453,
+            "n": 31,
+            "success": 1.0000000000000002,
+            "wrong_stop": 0.0
+          },
+          "MATERIAL.BAD_BATCH": {
+            "mean_questions_to_success": 14.146874999999998,
+            "n": 16,
+            "success": 0.8250000000000002,
+            "wrong_stop": 0.0
+          },
+          "MEASUREMENT.SENSOR_DRIFT": {
+            "mean_questions_to_success": 11.524489795918369,
+            "n": 49,
+            "success": 1.0000000000000002,
+            "wrong_stop": 0.0
+          },
+          "METHOD.WRONG_PROCESS_PARAMETERS": {
+            "mean_questions_to_success": 12.842708333333334,
+            "n": 48,
+            "success": 0.9822916666666668,
+            "wrong_stop": 0.0
+          }
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            6.475352112676056,
+            7.5493838028169
+          ],
+          "mean_questions_asked": 6.855633802816901,
+          "mean_questions_to_success": 7.003521126760563,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.14788732394366197,
+            "success": 0.852112676056338,
+            "wrong_stop": 0.0
+          }
+        },
+        "fixed": {
+          "ci95": [
+            10.084507042253522,
+            11.017605633802816
+          ],
+          "mean_questions_asked": 10.401408450704226,
+          "mean_questions_to_success": 10.55281690140845,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.15140845070422534,
+            "success": 0.8485915492957746,
+            "wrong_stop": 0.0
+          }
+        },
+        "random": {
+          "ci95": [
+            12.270228873239438,
+            12.844018485915491
+          ],
+          "mean_questions_asked": 12.401408450704226,
+          "mean_questions_to_success": 12.555105633802816,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.1536971830985916,
+            "success": 0.8463028169014086,
+            "wrong_stop": 0.0
+          }
+        }
+      },
+      "q_max": 16
+    },
+    "misspec_sigma0.25_seed0": {
+      "answers_changed_share": 0.01167531504818384,
+      "censored_value": 17,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "rejects_concentrate_batch",
+        "batch_load_rise",
+        "rejects_concentrate_machine",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "rejects_concentrate_shift",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -2.933010563380283,
+          "ci_low": -3.742957746478873,
+          "mean_diff": -3.334507042253521,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -5.155981514084505,
+          "ci_low": -5.805457746478873,
+          "mean_diff": -5.485739436619718,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -1.8119586267605627,
+          "ci_low": -2.483102992957746,
+          "mean_diff": -2.1512323943661964,
+          "n": 284
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            6.658450704225352,
+            7.771214788732393
+          ],
+          "mean_questions_asked": 7.042253521126761,
+          "mean_questions_to_success": 7.204225352112676,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.1619718309859155,
+            "success": 0.8380281690140845,
+            "wrong_stop": 0.0
+          }
+        },
+        "fixed": {
+          "ci95": [
+            10.070422535211268,
+            11.003521126760564
+          ],
+          "mean_questions_asked": 10.387323943661972,
+          "mean_questions_to_success": 10.538732394366198,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.15140845070422534,
+            "success": 0.8485915492957746,
+            "wrong_stop": 0.0
+          }
+        },
+        "random": {
+          "ci95": [
+            12.406157570422536,
+            12.975893485915494
+          ],
+          "mean_questions_asked": 12.520598591549296,
+          "mean_questions_to_success": 12.689964788732393,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.16936619718309862,
+            "success": 0.8306338028169016,
+            "wrong_stop": 0.0
+          }
+        }
+      },
+      "q_max": 16
+    },
+    "misspec_sigma0.25_seed1": {
+      "answers_changed_share": 0.016123054114158635,
+      "censored_value": 17,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "rejects_concentrate_batch",
+        "batch_load_rise",
+        "rejects_concentrate_machine",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "rejects_concentrate_shift",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -2.954225352112676,
+          "ci_low": -3.7464788732394365,
+          "mean_diff": -3.3485915492957745,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -5.015840669014083,
+          "ci_low": -5.753543133802816,
+          "mean_diff": -5.387852112676056,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -1.6820334507042252,
+          "ci_low": -2.396135563380281,
+          "mean_diff": -2.039260563380281,
+          "n": 284
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            6.940140845070423,
+            8.112676056338028
+          ],
+          "mean_questions_asked": 7.320422535211268,
+          "mean_questions_to_success": 7.517605633802817,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.19718309859154928,
+            "success": 0.8028169014084507,
+            "wrong_stop": 0.0
+          }
+        },
+        "fixed": {
+          "ci95": [
+            10.366109154929578,
+            11.352112676056338
+          ],
+          "mean_questions_asked": 10.669014084507042,
+          "mean_questions_to_success": 10.866197183098592,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.19718309859154928,
+            "success": 0.8028169014084507,
+            "wrong_stop": 0.0
+          }
+        },
+        "random": {
+          "ci95": [
+            12.61513204225352,
+            13.202117077464786
+          ],
+          "mean_questions_asked": 12.695598591549297,
+          "mean_questions_to_success": 12.905457746478872,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.2065140845070423,
+            "success": 0.7926056338028171,
+            "wrong_stop": 0.0008802816901408451
+          }
+        }
+      },
+      "q_max": 16
+    },
+    "misspec_sigma0.25_seed2": {
+      "answers_changed_share": 0.03224610822831727,
+      "censored_value": 17,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "rejects_concentrate_batch",
+        "batch_load_rise",
+        "rejects_concentrate_machine",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "rejects_concentrate_shift",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -2.686619718309859,
+          "ci_low": -3.461267605633803,
+          "mean_diff": -3.073943661971831,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -4.373930457746478,
+          "ci_low": -5.248415492957745,
+          "mean_diff": -4.808274647887323,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -1.3895950704225346,
+          "ci_low": -2.086624119718309,
+          "mean_diff": -1.7343309859154923,
+          "n": 284
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            7.77112676056338,
+            9.038732394366198
+          ],
+          "mean_questions_asked": 8.109154929577464,
+          "mean_questions_to_success": 8.401408450704226,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.2605633802816901,
+            "success": 0.7359154929577465,
+            "wrong_stop": 0.0035211267605633804
+          }
+        },
+        "fixed": {
+          "ci95": [
+            10.943661971830986,
+            11.98943661971831
+          ],
+          "mean_questions_asked": 11.19718309859155,
+          "mean_questions_to_success": 11.475352112676056,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.27816901408450706,
+            "success": 0.721830985915493,
+            "wrong_stop": 0.0
+          }
+        },
+        "random": {
+          "ci95": [
+            12.912143485915493,
+            13.5097051056338
+          ],
+          "mean_questions_asked": 12.940845070422535,
+          "mean_questions_to_success": 13.20968309859155,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.26690140845070426,
+            "success": 0.7325704225352113,
+            "wrong_stop": 0.0005281690140845071
+          }
+        }
+      },
+      "q_max": 16
+    },
+    "misspec_sigma0.25_seed3": {
+      "answers_changed_share": 0.03280207561156412,
+      "censored_value": 17,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "rejects_concentrate_batch",
+        "batch_load_rise",
+        "rejects_concentrate_machine",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "rejects_concentrate_shift",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -2.257042253521127,
+          "ci_low": -2.964788732394366,
+          "mean_diff": -2.6056338028169015,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -4.455277288732393,
+          "ci_low": -5.23838028169014,
+          "mean_diff": -4.846654929577464,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -1.9176056338028158,
+          "ci_low": -2.5602200704225337,
+          "mean_diff": -2.241021126760562,
+          "n": 284
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            7.98943661971831,
+            9.264084507042254
+          ],
+          "mean_questions_asked": 8.31338028169014,
+          "mean_questions_to_success": 8.616197183098592,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.2711267605633803,
+            "success": 0.7253521126760564,
+            "wrong_stop": 0.0035211267605633804
+          }
+        },
+        "fixed": {
+          "ci95": [
+            10.700704225352112,
+            11.742957746478874
+          ],
+          "mean_questions_asked": 10.94718309859155,
+          "mean_questions_to_success": 11.221830985915492,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.2746478873239437,
+            "success": 0.7253521126760564,
+            "wrong_stop": 0.0
+          }
+        },
+        "random": {
+          "ci95": [
+            13.16742957746479,
+            13.759330985915492
+          ],
+          "mean_questions_asked": 13.15774647887324,
+          "mean_questions_to_success": 13.462852112676055,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.29806338028169027,
+            "success": 0.6996478873239438,
+            "wrong_stop": 0.002288732394366197
+          }
+        }
+      },
+      "q_max": 16
+    },
+    "misspec_sigma0.25_seed4": {
+      "answers_changed_share": 0.03206078576723499,
+      "censored_value": 17,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "rejects_concentrate_batch",
+        "batch_load_rise",
+        "rejects_concentrate_machine",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "rejects_concentrate_shift",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -2.658450704225352,
+          "ci_low": -3.5316901408450705,
+          "mean_diff": -3.0950704225352115,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -4.337847711267605,
+          "ci_low": -5.153895246478872,
+          "mean_diff": -4.7485915492957735,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -1.3026364436619708,
+          "ci_low": -1.9906822183098583,
+          "mean_diff": -1.6535211267605623,
+          "n": 284
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            7.992869718309859,
+            9.306338028169014
+          ],
+          "mean_questions_asked": 8.362676056338028,
+          "mean_questions_to_success": 8.644366197183098,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.28169014084507044,
+            "success": 0.7183098591549296,
+            "wrong_stop": 0.0
+          }
+        },
+        "fixed": {
+          "ci95": [
+            11.274647887323944,
+            12.211267605633802
+          ],
+          "mean_questions_asked": 11.47887323943662,
+          "mean_questions_to_success": 11.73943661971831,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.2605633802816901,
+            "success": 0.7394366197183099,
+            "wrong_stop": 0.0
+          }
+        },
+        "random": {
+          "ci95": [
+            13.081676936619717,
+            13.707574823943661
+          ],
+          "mean_questions_asked": 13.109859154929579,
+          "mean_questions_to_success": 13.392957746478874,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.2830985915492958,
+            "success": 0.7169014084507044,
+            "wrong_stop": 0.0
+          }
+        }
+      },
+      "q_max": 16
+    },
+    "noise_0.05": {
+      "censored_value": 17,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "rejects_concentrate_batch",
+        "batch_load_rise",
+        "rejects_concentrate_machine",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "rejects_concentrate_shift",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -2.4049295774647885,
+          "ci_low": -3.193661971830986,
+          "mean_diff": -2.7922535211267605,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -4.14207306338028,
+          "ci_low": -5.009000880281689,
+          "mean_diff": -4.571654929577464,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -1.4172491197183088,
+          "ci_low": -2.1366285211267595,
+          "mean_diff": -1.779401408450703,
+          "n": 284
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            8.316901408450704,
+            9.651408450704226
+          ],
+          "mean_questions_asked": 8.559859154929578,
+          "mean_questions_to_success": 8.985915492957746,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.2992957746478873,
+            "success": 0.6901408450704225,
+            "wrong_stop": 0.01056338028169014
+          }
+        },
+        "fixed": {
+          "ci95": [
+            11.274647887323944,
+            12.288732394366198
+          ],
+          "mean_questions_asked": 11.366197183098592,
+          "mean_questions_to_success": 11.778169014084508,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.2992957746478873,
+            "success": 0.6901408450704225,
+            "wrong_stop": 0.01056338028169014
+          }
+        },
+        "random": {
+          "ci95": [
+            13.242777288732395,
+            13.870602992957746
+          ],
+          "mean_questions_asked": 13.185035211267607,
+          "mean_questions_to_success": 13.557570422535209,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.33133802816901414,
+            "success": 0.6591549295774649,
+            "wrong_stop": 0.009507042253521128
+          }
+        }
+      },
+      "q_max": 16
+    },
+    "noise_0.10": {
+      "censored_value": 17,
+      "fixed_order": [
+        "machine_temperature_rise",
+        "dimension_mean_shift",
+        "temperature_rise_all_machines",
+        "ambient_temperature_high",
+        "setpoint_change",
+        "gauge_check_drift",
+        "vibration_rise",
+        "tool_wear_rate_rise",
+        "spindle_load_rise",
+        "rejects_concentrate_batch",
+        "batch_load_rise",
+        "rejects_concentrate_machine",
+        "dimension_shift_one_machine",
+        "dimension_spread_increase",
+        "rejects_concentrate_shift",
+        "power_deviation"
+      ],
+      "free": [
+        "reject_rate_increase",
+        "reject_reason_dimension",
+        "reject_reason_surface"
+      ],
+      "n_cases": 284,
+      "paired": {
+        "eig_minus_fixed": {
+          "ci_high": -1.4647887323943662,
+          "ci_low": -2.232394366197183,
+          "mean_diff": -1.8450704225352113,
+          "n": 284
+        },
+        "eig_minus_random": {
+          "ci_high": -2.958441901408449,
+          "ci_low": -3.9211311619718288,
+          "mean_diff": -3.4419014084507022,
+          "n": 284
+        },
+        "fixed_minus_random": {
+          "ci_high": -1.2364392605633783,
+          "ci_low": -1.9730721830985893,
+          "mean_diff": -1.5968309859154908,
+          "n": 284
+        }
+      },
+      "policies": {
+        "eig": {
+          "ci95": [
+            10.383714788732394,
+            11.80281690140845
+          ],
+          "mean_questions_asked": 10.383802816901408,
+          "mean_questions_to_success": 11.084507042253522,
+          "n": 284,
+          "policy": "eig",
+          "share": {
+            "exhausted": 0.4612676056338028,
+            "success": 0.5176056338028169,
+            "wrong_stop": 0.02112676056338028
+          }
+        },
+        "fixed": {
+          "ci95": [
+            12.376760563380282,
+            13.45774647887324
+          ],
+          "mean_questions_asked": 12.27112676056338,
+          "mean_questions_to_success": 12.929577464788732,
+          "n": 284,
+          "policy": "fixed",
+          "share": {
+            "exhausted": 0.4507042253521127,
+            "success": 0.5211267605633803,
+            "wrong_stop": 0.028169014084507043
+          }
+        },
+        "random": {
+          "ci95": [
+            14.221298415492956,
+            14.829401408450702
+          ],
+          "mean_questions_asked": 13.906338028169015,
+          "mean_questions_to_success": 14.526408450704226,
+          "n": 284,
+          "policy": "random",
+          "share": {
+            "exhausted": 0.4941901408450705,
+            "success": 0.47940140845070434,
+            "wrong_stop": 0.02640845070422536
+          }
+        }
+      },
+      "q_max": 16
+    }
+  },
+  "seconds_total": 86.7,
+  "simulator_only": true,
+  "smoothing": 3.0,
+  "tau": 0.95
+}
