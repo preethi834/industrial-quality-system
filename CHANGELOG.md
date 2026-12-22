@@ -3,6 +3,34 @@
 All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow the roadmap tags (`v0.1-step0`, `v0.1-step1`, ...).
 
+## [Unreleased] — step 8a, smart questions
+
+### Added
+- Cause-symptom Bayesian network (`iqs_diagnosis.bayes`): naive-Bayes structure over the 19
+  symptom codes, exact posterior with NumPy (checked against pgmpy), expected information
+  gain, question policies (EIG, fixed mutual-information order, random) and the
+  ask-until-confident loop. Question set `configs/diagnosis/questions.yaml`.
+- `scripts/fit_bayes_network.py` (fit on `dx_corpus_v2` train; smoothing 3 and τ = 0.95 chosen
+  on dev) → `configs/diagnosis/bayes/bn_dx_corpus_v2.json`.
+- Frozen evaluation family `qa_eval_v1` (manifest committed before the first run) and
+  `scripts/evaluate_questions.py` → `reports/diagnosis/questions_qa_eval_v1.json`. Simulator
+  only: EIG 7.00 questions vs fixed order 10.55 vs random 12.56 (EXP-8-01), with noise,
+  perturbed-rule and new-problem runs; one σ = 0.5 run labelled exploratory.
+- Agent node `select_question`; `GET /v1/cases/{id}/next-question` and
+  `POST /v1/cases/{id}/answers` (answers while the case waits for confirmation, stored in the
+  checkpointed state); capability `smart_questions` (`IQS_DIAGNOSIS__BAYES_NETWORK_PATH`,
+  `none` turns it off); dashboard page "Smart questions" with the novelty warning next to the
+  network's ranking.
+- `iqs-sim family --magnitudes near_limit`.
+
+### Changed
+- The confirmed-case counts (`diagnosis.cause_counts`) are now the prior of the network
+  (KNOWN_ISSUES #44 resolved). The retrieval-vote scorer, the calibration run and the conformal
+  cause set are unchanged (ADR-017).
+- Capability flag `question_loop` (placeholder) replaced by `smart_questions`.
+- The network file and the 8a report are excluded from the secret scan by exact path; a schema
+  test fixes their contents.
+
 ## [Unreleased] — fresh-clone setup, part C
 
 ### Added

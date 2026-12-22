@@ -15,9 +15,9 @@ Status labels (blueprint §7.1): **planned** · **in progress** · **working (te
 | 3 | P1 L1–2: diagnosis agent (hybrid RAG + KG, MCP, 8D) + evaluation | **merged** (`v0.2-steps3-5`, PR #3; CI green on `main`, `c89c9af`): minimum version 3a–3d working (tested) on simulator cases; 3f NHTSA pilot labelled; 3e LLM gateway, dense retrieval, Neo4j graph (3g) planned (`docs/notes/step-3.md`, `step-3f.md`) |
 | 4 | P1 L3: conformal cause sets | **merged** (`v0.2-steps3-5`, PR #3): working (tested) on simulator cases; gate 1 (real test split) open, KNOWN_ISSUES #19 (`docs/notes/step-4.md`) |
 | 5 | Factory simulator + scientist agent | **done** (`v0.2-steps3-5`, merged in PR #3): gates 1–3 and universal gate passed; CI green on `main` (`c89c9af`) (`docs/notes/step-5a.md`, `step-5b.md`) |
-| 6 | Cost-aware accept / reject / review | **done locally** on branch `step-6` (6a–6d, not pushed): gates 1–3 met; universal gate needs PR + CI on `main` + tag (ADR-011, EXP-6-01) |
-| 7 | Integrated quality loop (vision event → diagnosis case) | planned |
-| 8 | Advanced features (8a–8g), one at a time | planned |
+| 6 | Cost-aware accept / reject / review | **done** (`v0.1-step6`, merged in PR #6): gates 1–3 met (ADR-011, EXP-6-01) |
+| 7 | Integrated quality loop (vision event → diagnosis case) | **done** (`v0.1-step7`, merged in PR #8): gates 1, 2, 4–7 met; gate 3 met for the plumbing only, KNOWN_ISSUES #46 (`docs/notes/step-7.md`, ADR-015, ADR-016) |
+| 8 | Advanced features (8a–8g), one at a time | **in progress**: 8a smart questions on branch `feat/8a-smart-questions` (EXP-8-01, ADR-017); order 8a → 8b → 8c → 8d → 8e → 8g → 8f |
 | 9 | Public proof of work (benchmark release, report, video) | planned |
 
 ## Step 0 — Foundation
@@ -120,8 +120,38 @@ Step 6 gates (blueprint Rev 2 §5):
 - [x] (2) probability-fit split disjoint from calib and sup_test — manifest test on all 19 committed manifests
 - [x] (3) every cost number in EXPERIMENTS.md followed by the cost-file hash (`e860bf58b48c`)
 - [x] recorded: cost per 10,000 for guaranteed / unconstrained / fixed threshold, review share, realised FA of the guaranteed policy (14/495 = 0.028), sensitivity over 45 cost ratios + defect rate + α
-- [ ] universal gate: CI green on `main`, tag `v0.1-step6` (needs push + PR, owner)
+- [x] universal gate: merged in PR #6, tag `v0.1-step6`
 - [x] owner: `reports/costs_vision.json` committed, secret-scan exclude added (KNOWN_ISSUES #36); #33 kept as is (no per-category choice on the test set)
+
+## Step 8 — advanced features, one sub-step per branch and PR
+
+Order approved by the owner on 2026-12-10: 8a → 8b → 8c → 8d → 8e → 8g → 8f. GPU work only on
+free Kaggle notebooks; no paid services.
+
+### 8a — smart questions (P1 L4)
+
+Decisions approved 2026-12-10 (ADR-017): free evidence = alarm + reject reason (one
+sensitivity run with the concentration codes free); τ by a fixed dev rule (smallest τ with
+wrong-stop ≤ 5 %, giving 0.95); conformal set untouched, the network is a separate ranking; new
+frozen family `qa_eval_v1`; wrong stops censored at Q_max + 1 and reported separately;
+misspecification check with perturbed symptom rules.
+
+| Sub-step | Content | Commit | Status |
+| --- | --- | --- | --- |
+| 8a-1 | Cause-symptom Bayesian network (NumPy, pgmpy cross-check), EIG | `d1c041d` | working (tested) |
+| 8a-2 | `configs/diagnosis/questions.yaml`, simulated answerer (noise, perturbed rules) | `87aedf6` | working (tested) |
+| 8a-3 | `qa_eval_v1` family manifest, committed before its first evaluation | `1406dfd` | done |
+| 8a-4 | Ask-until-confident loop, fit + dev selection, evaluation, report | `7e90907` | done (EXP-8-01, simulator only) |
+| 8a-5 | Agent node `select_question`, `GET /next-question`, `POST /answers`, dashboard page, capability `smart_questions`, prior from confirmed counts | `9d23738` | working (tested), e2e on the compose stack |
+| 8a-6 | Docs: ADR-017, EXP-8-01, KNOWN_ISSUES #44 resolved and #48–#52, roadmap | this commit | done |
+
+Step 8a gate (blueprint §5): on ≥ 200 simulator cases, mean questions until the true cause is
+top-1 with posterior ≥ τ, EIG vs random vs fixed order, paired bootstrap 95 % CI.
+
+- [x] 284 known-cause cases; EIG 7.00 vs fixed 10.55 vs random 12.56; EIG − random −5.55
+  [−5.86, −5.23], EIG − fixed −3.55 [−3.93, −3.17] (EXP-8-01)
+- [x] `make check`, `make test-e2e` (answers through the API on the Postgres checkpoint)
+- [ ] universal gate: PR + CI on `main` (owner)
 
 ## Hand-off notes
 
