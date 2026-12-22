@@ -15,7 +15,18 @@ from iqs_diagnosis.retrieval.base import LibraryCase
 from iqs_diagnosis.scoring.ranker import CauseRanker, RankerParams
 from iqs_diagnosis.symptoms.vocabulary import load_vocabulary
 
-from .conftest import TAXONOMY_PATH, VOCABULARY_PATH
+from .conftest import REPO_ROOT, TAXONOMY_PATH, VOCABULARY_PATH
+
+NETWORK_PATH = REPO_ROOT / "configs/diagnosis/bayes/bn_dx_corpus_v2.json"
+QUESTIONS_PATH = REPO_ROOT / "configs/diagnosis/questions.yaml"
+
+
+def smart_questions() -> Any:
+    """The committed step-8a network and question set."""
+    from iqs_diagnosis.bayes.session import SmartQuestions
+
+    return SmartQuestions.load(NETWORK_PATH, QUESTIONS_PATH, load_vocabulary(VOCABULARY_PATH))
+
 
 # Left out of the library so the agent meets them as new problems.
 NOVEL_SCENARIOS = ("drive_fault_m1", "handling_error_shift_b")
@@ -54,6 +65,7 @@ def make_agent(
     gateway: TicketGateway | None = None,
     conformal: ConformalPredictor | None = None,
     feedback: Any = None,
+    smart_questions: Any = None,
 ) -> tuple[DiagnosisAgent, InMemoryCaseRepository, Any]:
     from iqs_mcp.server import build_server
     from iqs_mcp.store import InMemoryTicketStore
@@ -75,6 +87,7 @@ def make_agent(
         repository=repo,
         conformal=conformal,
         feedback=feedback,
+        smart_questions=smart_questions,
     )
     return DiagnosisAgent(deps, memory_checkpointer()), repo, store
 

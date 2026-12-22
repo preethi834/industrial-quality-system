@@ -10,10 +10,10 @@ For a confirmed cause (in the taxonomy):
    commits; the graph write is retried by :meth:`FeedbackService.flush_graph`.
 
 Count context: ``defect_type:<category>/<name>`` for vision cases (what the defect looked
-like), ``source:<source>`` otherwise. The counts are **recorded, not used**: the scorer stays
-the retrieval-vote ranker until the Bayesian network of step 8a consumes them
-(KNOWN_ISSUES #44). The live case library and the active calibration run are not changed
-(owner decision D3).
+like), ``source:<source>`` otherwise. The retrieval-vote scorer does not use the counts;
+since step 8a they are the prior of the smart-question Bayesian network
+(:func:`prior_counts`, ``iqs_diagnosis.bayes.session``). The live case library and the
+active calibration run are not changed (owner decision D3).
 
 ``cause_code = None`` ("no listed cause fits"): the confirmation is logged, nothing is
 counted, no graph edge, no event, no candidate (the calibration set covers in-taxonomy
@@ -43,6 +43,26 @@ def vision_category(case: DiagnosisCase) -> str | None:
         if s.get("code") == VISUAL_CLUSTER_SYMPTOM and isinstance(s.get("category"), str):
             return str(s["category"])
     return None
+
+
+def prior_counts(case: DiagnosisCase, rows: list[tuple[str, str, int]]) -> dict[str, int]:
+    """Confirmed counts per cause for the contexts this case can belong to (step 8a prior).
+
+    A vision case's context is only fixed at confirmation (it carries the defect class
+    name), so every ``defect_type:<category>/...`` context of its category counts; any
+    other case uses ``source:<source>``.
+    """
+    is_vision = case.source == VISION_SOURCE and case.source_cluster_id is not None
+    category = vision_category(case) if is_vision else None
+    out: dict[str, int] = {}
+    for context, cause, n in rows:
+        if category is not None:
+            match = context.startswith(f"defect_type:{category}/")
+        else:
+            match = context == f"source:{case.source}"
+        if match:
+            out[cause] = out.get(cause, 0) + n
+    return out
 
 
 @dataclass

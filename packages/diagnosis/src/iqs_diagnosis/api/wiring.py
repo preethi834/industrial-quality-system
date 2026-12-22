@@ -11,6 +11,7 @@ from iqs_diagnosis.agent.checkpoint import memory_checkpointer, postgres_checkpo
 from iqs_diagnosis.agent.graph import AgentDeps, DiagnosisAgent
 from iqs_diagnosis.agent.tickets import McpTicketGateway
 from iqs_diagnosis.api.cases import CaseService
+from iqs_diagnosis.bayes.session import SmartQuestions
 from iqs_diagnosis.conformal.calibration import CalibrationRun, ConformalPredictor
 from iqs_diagnosis.feedback.update import FeedbackService
 from iqs_diagnosis.persistence.repository import (
@@ -36,6 +37,16 @@ def build_case_service(settings: DiagnosisSettings) -> CaseService | None:
         )
     taxonomy = load_taxonomy(settings.taxonomy_path)
     causes = [c.code for c in taxonomy.causes]
+    vocabulary = load_vocabulary(d.vocabulary_path)
+    smart_questions = None
+    if d.bayes_network_path is not None:
+        if not d.bayes_network_path.is_file():
+            raise FileNotFoundError(
+                f"Bayesian network not found: {d.bayes_network_path} "
+                "(set IQS_DIAGNOSIS__BAYES_NETWORK_PATH, or set it to none to turn smart "
+                "questions off)"
+            )
+        smart_questions = SmartQuestions.load(d.bayes_network_path, d.questions_path, vocabulary)
     calibration = CalibrationRun.load(d.calibration_run_path) if d.calibration_run_path else None
     params = calibration.scorer if calibration else RankerParams.load(d.ranker_params_path)
     ranker = CauseRanker(load_library(d.library_path), causes, params)
@@ -60,13 +71,14 @@ def build_case_service(settings: DiagnosisSettings) -> CaseService | None:
         tickets = InMemoryTicketStore()
     feedback = _build_feedback(settings, taxonomy) if d.feedback else None
     deps = AgentDeps(
-        vocabulary=load_vocabulary(d.vocabulary_path),
+        vocabulary=vocabulary,
         ranker=ranker,
         taxonomy=taxonomy,
         tickets=McpTicketGateway(build_server(tickets)),
         repository=repository,
         conformal=ConformalPredictor(calibration, d.cause_set_variant) if calibration else None,
         feedback=feedback,
+        smart_questions=smart_questions,
     )
     if calibration is not None:
         repository.save_calibration_run(calibration.model_dump(mode="json"))

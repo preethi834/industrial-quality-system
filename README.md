@@ -60,6 +60,7 @@ recorded in the step-3 notes. The **Data** column says what a number rests on.
 | Root-cause top-1 accuracy, known causes | harder corpus (`dx_corpus_v2`, dev split, 449 cases): hybrid retrieval **0.927** vs BM25 alone 0.898 vs feature vector alone 0.911. The easy corpus (`dx_corpus_v1`, test split) is solved by the feature vector alone (1.000) | Simulator data | [step-3 notes](docs/notes/step-3.md#dx_corpus_v2--harder-corpus-for-step-4), [EXP-3-02](docs/EXPERIMENTS.md#exp-3-02--diagnosis-agent-on-simulator-cases-dx_corpus_v1-test-split-done-simulator-only) |
 | Conformal cause sets, α = 0.1 | coverage APS **0.989** (avg. size 1.56), LAC 0.894 (size 0.96) | Simulator data | [EXP-4-01](docs/EXPERIMENTS.md#exp-4-01--conformal-cause-sets-on-dx_corpus_v2-done-simulator-only) |
 | Scientist hypothesis tests | null false-positive rate ≤ 0.053 over 1,000 fault-free runs; correct cause supported 0.957 | Simulator data | [EXP-5-01](docs/EXPERIMENTS.md#exp-5-01--scientist-agent-null-check-power-and-sci_eval_v1-done-simulator-only) |
+| Smart questions (Bayesian network, expected information gain) | mean questions until the true cause is top-1 with posterior ≥ 0.95: EIG **7.00** vs fixed order 10.55 vs random 12.56 (284 cases); EIG − fixed −3.55 [−3.93, −3.17]. Answers simulated from the same symptom rules (upper bound, #51) | Simulator data | [EXP-8-01](docs/EXPERIMENTS.md#exp-8-01--smart-questions-eig-vs-fixed-and-random-order-on-qa_eval_v1-done-simulator-only) |
 | Integrated quality loop, end to end on the Docker stack | median **2.7–3.4 s** from the first anomalous image to an opened diagnosis case (3 runs × 5 repeats); all events processed, one case per cluster even on redelivery, cluster named after confirmation | Simulator data + synthetic images and image-to-part linkage; plumbing only, no detection-quality claim | [step-7 notes](docs/notes/step-7.md#measured-in-7g-compose-e2e-gate-1-plumbing-not-a-quality-result) |
 
 The euro figures are not plant savings. On the 14 categories where the false-alarm guarantee is
@@ -276,7 +277,7 @@ docs/           architecture, ADRs, experiments, testing, known issues, step not
 | 5 | Factory simulator + scientist agent | done |
 | 6 | Cost-aware accept / reject / review | done |
 | 7 | Integrated quality loop: vision event → diagnosis case | done: loop works end to end, e2e test on Docker; false-cluster risk on real images open (#46) |
-| 8 | Advanced features | planned |
+| 8 | Advanced features | in progress: 8a smart questions (Bayesian network + EIG, simulator); 8b–8g planned |
 | 9 | Public benchmark release and report | planned |
 
 Detailed checklist: [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
@@ -294,6 +295,10 @@ The main ones, all tracked in [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md):
   miss rate is high on the hard categories (#29).
 - **Cost results use assumed euro values.** On the guaranteed subset the saving interval includes
   zero (#33, #34).
+- **Smart questions are evaluated with simulated answers** that follow the network's own symptom
+  rules (#51). 15 % of cases never reach τ even with every answer (spindle overload never does,
+  #48, #49), and on new problems the network stops confidently on a wrong cause in a third of
+  cases, so the novelty warning is shown next to its ranking (#50).
 - **LAC cause sets pass their gate by a 0.002 margin** and miss two-fault cases (#22). The novelty
   threshold does not transfer between corpora (#21).
 - **The new-defect trigger fires on false alarms with real images** (#46). On MVTec AD metal_nut,

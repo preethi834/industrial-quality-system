@@ -1,0 +1,64 @@
+# Questions for the smart-question policy (step 8a), validated by
+# iqs_diagnosis.bayes.questions. One yes/no question per symptom code of
+# configs/diagnosis/symptoms.yaml: "is this symptom present?". A question is either
+# put to the engineer at the line or answered by a data check; both count as one
+# question in the evaluation.
+#
+# free:        evidence every case starts with (the alarm and the reject reason);
+#              never asked, never counted.
+# free_concentration: added to `free` only in the sensitivity run where the
+#              concentration codes come with the alarm (owner decision 2026-12-10).
+version: "0.1.0"
+vocabulary_version: "0.1.0"
+free: [reject_rate_increase, reject_reason_dimension, reject_reason_surface]
+free_concentration:
+  [rejects_concentrate_machine, rejects_concentrate_batch, rejects_concentrate_shift]
+questions:
+  - code: rejects_concentrate_machine
+    kind: data_check
+    text_en: Do the rejects concentrate on one of the parallel machines?
+  - code: rejects_concentrate_batch
+    kind: data_check
+    text_en: Do the rejects concentrate in one material batch?
+  - code: rejects_concentrate_shift
+    kind: data_check
+    text_en: Do the rejects concentrate in one shift?
+  - code: dimension_mean_shift
+    kind: data_check
+    text_en: Has the mean measured dimension shifted?
+  - code: dimension_spread_increase
+    kind: data_check
+    text_en: Has the spread of the measured dimension increased?
+  - code: dimension_shift_one_machine
+    kind: data_check
+    text_en: Is the dimension shift limited to one of the parallel machines?
+  - code: gauge_check_drift
+    kind: engineer
+    text_en: Have the master-part checks on the gauge drifted?
+  - code: machine_temperature_rise
+    kind: data_check
+    text_en: Has the temperature risen on one machine only?
+  - code: temperature_rise_all_machines
+    kind: data_check
+    text_en: Has the temperature risen on all cutting machines?
+  - code: ambient_temperature_high
+    kind: engineer
+    text_en: Is the hall temperature higher than usual?
+  - code: spindle_load_rise
+    kind: data_check
+    text_en: Has the spindle load risen on one machine?
+  - code: batch_load_rise
+    kind: data_check
+    text_en: Is the spindle load high for parts of one batch?
+  - code: vibration_rise
+    kind: data_check
+    text_en: Has the vibration risen on one machine?
+  - code: tool_wear_rate_rise
+    kind: engineer
+    text_en: Is a tool wearing faster than usual?
+  - code: power_deviation
+    kind: data_check
+    text_en: Does the actual drive power deviate from the commanded power?
+  - code: setpoint_change
+    kind: engineer
+    text_en: Were setpoints or the parameter set changed?

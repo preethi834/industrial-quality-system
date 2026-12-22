@@ -1,12 +1,17 @@
 """Diagnosis agent: a LangGraph state machine (blueprint §2.3, base version).
 
     intake -> extract_symptoms -> retrieve -> novelty_check -> score_causes
+           -> test_hypotheses -> conformal_set -> select_question (step 8a)
            -> draft_8d -> open_ticket (MCP) -> confirm (interrupt: engineer) -> close_ticket (MCP)
            -> feedback_update (step 7: counts, candidate pool, graph, case_confirmed event)
 
-Not yet in the graph: ``kg_expand`` (Neo4j, 3f), the question loop (step 8a),
-hypothesis tests (5b), conformal sets (4), FMEA comparison (8b). The step-7 feedback
-update records the confirmation; the Bayesian network that consumes the counts is 8a.
+Not yet in the graph: ``kg_expand`` (Neo4j, 3f), FMEA comparison (8b).
+
+Smart questions (step 8a): ``select_question`` starts a Bayesian-network session from the
+free evidence and the confirmed-case counts. While the case waits at ``confirm`` the
+engineer answers questions; each answer is written into the checkpointed state as if
+``open_ticket`` had just finished (:meth:`DiagnosisAgent.answer_question`), so the case
+stays paused at ``confirm`` and no tool is called again.
 
 Rules:
 - State holds JSON-compatible values only, so any checkpointer (memory, Postgres) can
@@ -20,6 +25,7 @@ Rules:
 from __future__ import annotations
 
 import operator
+import threading
 import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -31,6 +37,7 @@ from langgraph.types import Command, interrupt
 
 from iqs_common.taxonomy import Taxonomy
 from iqs_diagnosis.agent.tickets import TicketGateway, TicketToolError
+from iqs_diagnosis.bayes.session import SmartQuestions
 from iqs_diagnosis.conformal.calibration import ConformalPredictor
 from iqs_diagnosis.domain.case import DiagnosisCase, SymptomProfile
 from iqs_diagnosis.persistence.repository import CaseRepository
@@ -61,6 +68,7 @@ class AgentState(TypedDict, total=False):
     neighbours: list[dict[str, Any]]
     cause_set: dict[str, Any] | None
     scientist: dict[str, Any] | None
+    questions: dict[str, Any] | None
     report_8d: dict[str, Any]
     completeness: dict[str, Any]
     ticket: dict[str, Any]
@@ -80,6 +88,7 @@ class AgentDeps:
     conformal: ConformalPredictor | None = None  # step 4; None = top 3 only
     scientist_q: float | None = 0.05  # step 5b; None = no hypothesis tests
     feedback: FeedbackService | None = None  # step 7; None = the node is a no-op
+    smart_questions: SmartQuestions | None = None  # step 8a; None = no question session
 
 
 def severity_for(case: DiagnosisCase) -> int:
@@ -220,6 +229,20 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any]) -> Any:
             }
         }
 
+    def select_question(state: AgentState) -> dict[str, Any]:
+        """Start the smart-question session (a separate ranking; the cause set is untouched)."""
+        sq = deps.smart_questions
+        if sq is None:
+            return {"questions": None}
+        counts: dict[str, int] = {}
+        if deps.feedback is not None:
+            from iqs_diagnosis.feedback.update import prior_counts
+
+            case = DiagnosisCase.model_validate(state["case"])
+            counts = prior_counts(case, deps.feedback.store.counts())
+        profile = SymptomProfile.model_validate(state["profile"])
+        return {"questions": sq.start(profile.codes, counts)}
+
     def draft_report(state: AgentState) -> dict[str, Any]:
         case = DiagnosisCase.model_validate(state["case"])
         report = draft_8d(
@@ -310,6 +333,7 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any]) -> Any:
     g.add_node("score_causes", _timed("score_causes", score_causes))
     g.add_node("test_hypotheses", _timed("test_hypotheses", test_hypotheses))
     g.add_node("conformal_set", _timed("conformal_set", conformal_set))
+    g.add_node("select_question", _timed("select_question", select_question))
     g.add_node("draft_8d", _timed("draft_8d", draft_report))
     g.add_node("open_ticket", _atimed("open_ticket", open_ticket))
     g.add_node("confirm", confirm)
@@ -323,6 +347,7 @@ def build_graph(deps: AgentDeps, checkpointer: BaseCheckpointSaver[Any]) -> Any:
         "score_causes",
         "test_hypotheses",
         "conformal_set",
+        "select_question",
         "draft_8d",
         "open_ticket",
         "confirm",
@@ -357,6 +382,8 @@ class DiagnosisAgent:
         self.graph = build_graph(deps, checkpointer)
         self.has_conformal = deps.conformal is not None
         self.has_scientist = deps.scientist_q is not None
+        self.smart_questions = deps.smart_questions
+        self._answer_lock = threading.Lock()  # read-modify-write of the session state
 
     @staticmethod
     def _config(case_id: str) -> dict[str, Any]:
@@ -388,6 +415,29 @@ class DiagnosisAgent:
             self._config(case_id),
         )
         return out
+
+    def answer_question(self, case_id: str, code: str, present: bool) -> dict[str, Any]:
+        """Record one answer while the case waits for confirmation; returns the new session.
+
+        Raises ``RuntimeError`` if the case is not waiting or has no session, and
+        ``QuestionError`` for a code that is not an open question.
+        """
+        sq = self.smart_questions
+        if sq is None:
+            raise RuntimeError("smart questions are not configured")
+        with self._answer_lock:
+            if self.phase(case_id) != "awaiting_confirmation":
+                raise RuntimeError(f"case {case_id} is not waiting for confirmation")
+            current = self.state(case_id).get("questions")
+            if current is None:
+                raise RuntimeError(f"case {case_id} has no question session")
+            new = sq.answer(current, code, present)
+            # As if open_ticket had just finished: the next node stays confirm and nothing
+            # re-runs; the pending confirm resumes as before.
+            self.graph.update_state(
+                self._config(case_id), {"questions": new}, as_node="open_ticket"
+            )
+        return new
 
     def state(self, case_id: str) -> dict[str, Any]:
         values: dict[str, Any] = self.graph.get_state(self._config(case_id)).values

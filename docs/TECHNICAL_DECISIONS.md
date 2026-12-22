@@ -543,3 +543,48 @@ guarantee of the active calibration run (blueprint §2.8 A1/A5) and before the B
 **Consequences.** "The system learns" means, in step 7: a named defect class on the vision side,
 a count and a graph edge on the diagnosis side, and a growing candidate pool. Probabilities change
 only once step 8a consumes the counts and a new calibration run is built from the pool.
+
+## ADR-017 — Smart questions: a separate Bayesian-network ranking next to the cause set (step 8a)
+
+**Status:** accepted · 2026-12-22 (plan approved 2026-12-10)
+
+**Context.** Step 8a adds a cause-symptom Bayesian network and picks the next question by
+expected information gain (EIG). The served cause ranking (retrieval votes) feeds the step-4
+conformal cause set, whose coverage guarantee rests on a frozen calibration run with those
+scores. The step-7 Dirichlet counts were recorded but not used (KNOWN_ISSUES #44).
+
+**Decisions.**
+
+1. **Conformal set untouched; the network is a separate ranking.** The retrieval-vote scores,
+   the calibration run and the cause set are not changed. The network's posterior is shown as
+   its own ranking (`GET /v1/cases/{id}/next-question`, dashboard page "Smart questions"). Using
+   it inside the set would need a new calibration run with the new scores.
+2. **Structure and fit.** Naive-Bayes structure (cause → 19 binary symptoms), exact inference
+   in log space, cross-checked against pgmpy. Fitted on `dx_corpus_v2` train; Beta(a, a)
+   smoothing a = 3 chosen on dev by log loss. The network knows the 8 causes present in train.
+   File `configs/diagnosis/bayes/bn_dx_corpus_v2.json` (with its fingerprint and τ).
+3. **Free evidence = alarm + reject reason** (`reject_rate_increase`,
+   `reject_reason_dimension`, `reject_reason_surface`); every other symptom is one question
+   (engineer check or data check; both count). One sensitivity run with the concentration codes
+   free.
+4. **Stopping rule:** no further question once the top cause reaches τ. τ = 0.95, the smallest
+   value in the grid with an EIG wrong-stop rate ≤ 5 % on dev (owner rule; 0.9 gave 5.6 %).
+5. **Prior from the confirmed counts (closes #44).** Prior = Dirichlet(1) + the confirmed
+   counts of the case's count context (`source:<source>`, or every
+   `defect_type:<category>/…` for a vision case). With no confirmations it is the uniform prior
+   the network was evaluated with.
+6. **Novelty stays visible.** The network has no state for a new problem; on `qa_eval_v1` a
+   third of new-problem cases ended with a confident stop on a wrong known cause. The API
+   returns the case's novelty flag and warning with every ranking, and the dashboard shows the
+   warning in the ranking column whatever the status.
+7. **State.** The session lives in the case's checkpointed graph state (Postgres in the
+   service). An answer is written while the case waits at `confirm`, as if `open_ticket` had
+   just finished, so no node re-runs and no tool is called again; then `confirm` resumes as
+   before. Capability flag `smart_questions` (replaces the placeholder `question_loop`);
+   `IQS_DIAGNOSIS__BAYES_NETWORK_PATH=none` turns it off.
+
+**Consequences.** EIG needs fewer questions than a fixed or random order on simulator cases
+(EXP-8-01). The answers in that evaluation come from the same symptom rules the network was
+fitted on, so the result is an upper bound for real use. The counts now change the network's
+probabilities, but not the conformal set (that waits for a new calibration run from the
+candidate pool, ADR-016).

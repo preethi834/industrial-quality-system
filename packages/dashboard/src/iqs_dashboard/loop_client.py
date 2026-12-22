@@ -1,4 +1,5 @@
-"""HTTP client for the quality-loop page (step 7): vision clusters + diagnosis cases.
+"""HTTP client for the quality-loop page (step 7: vision clusters + diagnosis cases) and the
+smart-questions page (step 8a).
 
 Separate from ``client.py`` (the vision inspection client) so the two can change
 independently. The dashboard talks only to the service APIs.
@@ -59,6 +60,19 @@ class QualityLoopClient:
     def vision_cases(self) -> list[dict[str, Any]]:
         r = self._d.get("/v1/cases", headers=self._h, params={"source": "vision"})
         return list(_check("diagnosis", r))
+
+    def cases(self) -> list[dict[str, Any]]:
+        return list(_check("diagnosis", self._d.get("/v1/cases", headers=self._h)))
+
+    def next_question(self, case_id: str) -> dict[str, Any]:
+        r = self._d.get(f"/v1/cases/{case_id}/next-question", headers=self._h)
+        return dict(_check("diagnosis", r))
+
+    def answer(self, case_id: str, code: str, answer: bool) -> dict[str, Any]:
+        r = self._d.post(
+            f"/v1/cases/{case_id}/answers", headers=self._h, json={"code": code, "answer": answer}
+        )
+        return dict(_check("diagnosis", r))
 
     def cause_set(self, case_id: str) -> dict[str, Any]:
         return dict(

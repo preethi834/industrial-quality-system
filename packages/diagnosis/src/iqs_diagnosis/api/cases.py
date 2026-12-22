@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from iqs_diagnosis.agent.graph import DiagnosisAgent
+from iqs_diagnosis.bayes.session import QuestionError
 from iqs_diagnosis.feedback.update import FeedbackService
 from iqs_diagnosis.ingestion.simulator import load_case
 from iqs_diagnosis.persistence.repository import CaseRepository, CaseStatus
@@ -46,6 +47,30 @@ class ConfirmCause(BaseModel):
         pattern=r"^[A-Za-z0-9_.:/-]+$",
         description="Vision cases only: name for the new defect class (default <category>:<cause>)",
     )
+
+
+class AnswerQuestion(BaseModel):
+    code: str = Field(min_length=1, max_length=64, description="Symptom code of the question")
+    answer: bool = Field(description="True: the symptom is present")
+
+
+NOVELTY_WARNING = (
+    "No close past case: possible new problem. The Bayesian-network ranking only knows "
+    "the causes it was fitted on and can be confidently wrong for a new problem."
+)
+
+
+def _questions_view(case_id: str, state: dict[str, Any], session: dict[str, Any]) -> dict[str, Any]:
+    """The session plus the case's novelty flag, which must be shown next to the ranking."""
+    novel = bool(state["novel"])
+    return {
+        "case_id": case_id,
+        **{k: v for k, v in session.items() if k not in ("free", "prior_counts")},
+        "free_evidence": session["free"],
+        "prior_counts": session["prior_counts"],
+        "novel": novel,
+        "novelty_warning": NOVELTY_WARNING if novel else None,
+    }
 
 
 def _ranking(state: dict[str, Any]) -> dict[str, Any]:
@@ -148,6 +173,38 @@ def build_cases_router(service: CaseService) -> APIRouter:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "no hypothesis tests for this case")
         out: dict[str, Any] = sci
         return out
+
+    def _require_session(case_id: str) -> dict[str, Any]:
+        if service.agent.smart_questions is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "smart questions are not configured")
+        state = _require_run(case_id)
+        if state.get("questions") is None:
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no question session for this case")
+        return state
+
+    @router.get("/{case_id}/next-question")
+    def next_question(case_id: str) -> dict[str, Any]:
+        """Step 8a: the BN ranking, its status and the open question with the highest EIG
+        (``next_question`` is null once the top cause reaches tau or nothing is left)."""
+        state = _require_session(case_id)
+        return _questions_view(case_id, state, state["questions"])
+
+    @router.post("/{case_id}/answers")
+    def answer(case_id: str, body: AnswerQuestion) -> dict[str, Any]:
+        """Record the engineer's answer (only while the case waits for confirmation)."""
+        state = _require_session(case_id)
+        try:
+            session = service.agent.answer_question(case_id, body.code, body.answer)
+        except QuestionError as exc:
+            code = (
+                status.HTTP_409_CONFLICT
+                if "already been answered" in str(exc)
+                else status.HTTP_422_UNPROCESSABLE_CONTENT
+            )
+            raise HTTPException(code, str(exc)) from None
+        except RuntimeError as exc:
+            raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from None
+        return _questions_view(case_id, state, session)
 
     @router.get("/{case_id}/report-8d")
     def report_8d(case_id: str, lang: str = "en") -> dict[str, Any]:

@@ -274,6 +274,27 @@ benchmark images — not plant savings. Each one is followed by the sha256 prefi
 | Report | `reports/costs_vision.md`, figures `reports/figures/costs_{sensitivity,defect_rate}.svg` |
 | Notes | The served policy is the guaranteed one. Intervals cover test-sample noise only (#34). The cost-aware rule adds value mainly by replacing scrapping of good parts with cheaper review; it cannot recover defects scored below q̂ |
 
+### EXP-8-01 — Smart questions: EIG vs fixed and random order on `qa_eval_v1` (done, simulator only)
+
+| Field | Content |
+| --- | --- |
+| Date | 2026-12-10 (family manifest committed first, `1406dfd`); report regenerated 2026-12-22 with the exploratory run added, earlier numbers unchanged |
+| Question | How many questions does each policy need until the true cause is top-1 with posterior ≥ τ? |
+| Command | `uv run python scripts/fit_bayes_network.py` (fit on v2 train, smoothing and τ on v2 dev); `nice -n 19 uv run python scripts/evaluate_questions.py --workers 2` |
+| Config | `configs/diagnosis/questions.yaml`, `configs/diagnosis/bayes/bn_dx_corpus_v2.json` (fingerprint `53c9fb6a06a9`) |
+| Data | fit: `dx_corpus_v2` train (306 cases, 8 causes); selection: v2 dev (449 known-cause cases); evaluation: `eval_sets/diagnosis/sim/qa_eval_v1_family.json` (500 near-limit single-fault scenarios, seed 81001) → 284 known-cause cases + 94 new-problem cases |
+| Selection (dev only) | smoothing a ∈ {0.1, 0.3, 1, 3, 10, 30}: dev log loss best at **3** (0.371; 10 → 0.412). The grid first ended at 3 and was extended once to 10 and 30, on dev, before `qa_eval_v1` was read. τ rule (owner): smallest τ with EIG wrong-stop ≤ 5 % → **τ = 0.95** (0.90: 5.6 %, 0.95: 4.7 %; success 0.77 at 0.95) |
+| Metric | questions until the true cause is top-1 with posterior ≥ τ; wrong stops and cases that run out of questions count as Q_max + 1 = 17 and are reported as shares. Free evidence (alarm + reject reason) is not counted |
+| Seed(s) | random order: 20 orders per case (seed 8101); answer noise seed 8102; misspecification seeds 0–4; bootstrap B = 10,000 (seed 0), percentile, paired by case |
+| Result (main) | mean questions [95 % CI]: **EIG 7.00** [6.48, 7.55], fixed order 10.55 [10.08, 11.02], random 12.56 [12.27, 12.84]. Paired: EIG − random **−5.55** [−5.86, −5.23], EIG − fixed **−3.55** [−3.93, −3.17], fixed − random −2.00 [−2.34, −1.66]. Shares (success / wrong stop / exhausted): 0.85 / 0.00 / 0.15 for all three (rounded) |
+| Sensitivity (pre-registered) | concentration codes free: EIG 5.41, fixed 9.02, random 9.90; EIG − random −4.49 [−4.76, −4.21], EIG − fixed −3.61 [−3.94, −3.28]. Answer noise ε = 0.05: EIG 8.99, fixed 11.78, random 13.56, EIG − fixed −2.79 [−3.19, −2.40], wrong stops 0.01; ε = 0.10: EIG 11.08, fixed 12.93, random 14.53, EIG − fixed −1.85 [−2.23, −1.46], wrong stops 0.02–0.03, success ≈ 0.50. Perturbed symptom rules σ = 0.25 (5 seeds, 2.5 % of answers changed): EIG 7.20–8.64, EIG − random −4.75 to −5.49, EIG − fixed −2.61 to −3.35, no wrong stops |
+| Exploratory | **added after seeing the results (exploratory)**: perturbed rules σ = 0.5 (same 5 seeds, 5.3 % of answers changed): EIG 8.06–11.87, fixed 10.66–14.17, random 13.22–14.86; EIG − random −2.98 to −5.16, EIG − fixed −1.14 to −2.98 (all CIs below 0); success 0.46–0.77, wrong stops ≤ 0.04. Not used for the gate |
+| Ceiling | all 19 symptoms known: top-1 0.975, true cause with posterior ≥ τ **0.845**, wrong cause ≥ τ 0. The exhausted share is nearly the same under every policy (EIG 0.148, fixed 0.151, random 0.154) and matches the 15.5 % that cannot reach τ even with every answer (KNOWN_ISSUES #48) |
+| Per cause (EIG / fixed / random, success share) | ambient 3.0 / 4.0 / 10.3 (1.00); sensor drift 4.0 / 13.0 / 11.5 (1.00); tool wear 5.0 / 8.0 / 11.4 (1.00); wrong parameters 6.2 / 10.0 / 12.8 (0.98); bad batch 8.6 / 12.1 / 14.2 (0.94); cooling 9.0 / 11.0 / 14.2 (1.00); fixture 11.6 / 14.6 / 13.3 (**0.44**); spindle overload 17 / 17 / 17 (**0**, never reaches τ; confused with insufficient cooling, KNOWN_ISSUES #49) |
+| New problems | 94 cases (drive fault 44, handling error 50) have no state in the network: confident (wrong) stop share EIG **0.33**, fixed 0.38, random 0.33 (KNOWN_ISSUES #50) |
+| Report | `reports/diagnosis/questions_qa_eval_v1.json` |
+| Notes | **Circularity limit:** the simulated engineer answers from the case's features through the same symptom rules (`configs/diagnosis/symptoms.yaml`) that produced the network's training symptoms, so every answer is consistent with the model by construction. The noise and perturbed-rule runs probe this only partly; real answers are unmeasured (KNOWN_ISSUES #51). `qa_eval_v1` has single-fault cases only, while τ was chosen on dev, which also has two-fault cases. Simulator results only |
+
 ## Planned
 
 | ID | Step | Question | Status |
@@ -289,3 +310,4 @@ benchmark images — not plant savings. Each one is followed by the sha256 prefi
 | EXP-4-01 | 4 | Empirical coverage and average size of conformal cause sets (LAC vs APS) | simulator done (above); real test split open |
 | EXP-5-01 | 5 | Root-cause accuracy on simulator scenarios with known injected faults | done (above) |
 | EXP-6-01 | 6 | Expected cost per 10,000 parts: cost-aware decisions vs fixed threshold, with sensitivity analysis | done (17 categories, assumed costs) |
+| EXP-8-01 | 8a | Mean questions until the true cause is top-1 with posterior ≥ τ: EIG vs random vs fixed order | done (simulator, `qa_eval_v1`) |
